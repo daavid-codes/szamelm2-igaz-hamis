@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Számelm II – igaz/hamis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: egy vizsgalap, amit tollal töltesz ki – nyugodt, pontos, tanulós.
+IDEA: a papíros „igaz | hamis” jelölőnégyzetek + egy Turing-szalag, aminek cellái a kérdések.
+PICTURE: a szalag-csík (cellánként egy állítás, a fej az aktuálison) és maga a kitöltendő lap.
+COLOUR and TYPE: fehér papír, fekete tinta, golyóstoll-kék a jelöléshez, javító-piros és zöld az értékeléshez; Schibsted Grotesk.
+LAYOUT: fejléc + módválasztó, alatta a szalag, alatta egy oszlopban a lap.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121418);--paper:light-dark(#ffffff,#1a1d23);--ink:light-dark(#15171c,#eceef2);
+--mute:light-dark(#5d636e,#9aa1ad);--line:light-dark(#dfe2e7,#2c313a);--soft:light-dark(#f3f4f6,#20242b);
+--pen:light-dark(#2342e6,#7d93ff);--penbg:light-dark(#eaeeff,#232b52);
+--ok:light-dark(#0b7a54,#4fd1a0);--okbg:light-dark(#e4f5ee,#163128);
+--bad:light-dark(#c9341f,#ff7a66);--badbg:light-dark(#fdeae6,#3a1e1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 64px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mode{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:500}
+.mode[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.mode .n{opacity:.65;font-weight:400;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.chip{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
+.chip[aria-pressed=true]{background:var(--penbg);border-color:var(--pen);color:var(--pen);font-weight:500}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+/* szalag */
+.tape{display:flex;gap:0;overflow-x:auto;margin:0 0 22px;padding:14px 0 6px;scroll-snap-type:x proximity}
+.cell{flex:none;width:38px;height:38px;border:1.5px solid var(--ink);margin-left:-1.5px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--paper);position:relative;scroll-snap-align:center}
+.cell.on{background:var(--penbg);color:var(--pen)}
+.cell.ok{background:var(--okbg);color:var(--ok)}.cell.bad{background:var(--badbg);color:var(--bad)}
+.cell.head::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--pen)}
+.tape .end{flex:none;width:38px;height:38px;display:grid;place-items:center;color:var(--mute)}
+/* lap */
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px)}
+.sheethead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
+.sheethead b{font-size:20px}
+.cols{display:grid;grid-template-columns:44px 44px 1fr;gap:0 10px;font-size:13px;color:var(--mute);padding:0 0 6px;border-bottom:1px solid var(--line)}
+.q{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.q:last-child{border-bottom:0}
+.box{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--pen);line-height:1}
+.box[aria-pressed=true]::after{content:"✕"}
+.q.ok .box[aria-pressed=true]{color:var(--ok)}.q.bad .box[aria-pressed=true]{color:var(--bad)}
+.q .box.key{box-shadow:0 0 0 3px var(--ok) inset}
+.txt{padding-top:9px}
+.num{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.why{grid-column:3;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--soft);margin-top:4px}
+.why .v{font-weight:700}.q.ok .why .v{color:var(--ok)}.q.bad .why .v,.q.skip .why .v{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.score{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.result{display:flex;flex-wrap:wrap;gap:18px;align-items:end;padding:16px 0 18px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.result p{margin:0;color:var(--mute);max-width:46ch}
+/* gyakorló kártya */
+.card .stmt{font-size:clamp(20px,3.2vw,26px);line-height:1.35;font-weight:500;margin:6px 0 22px;min-height:3em;text-wrap:pretty}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{min-height:64px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);font-size:20px;font-weight:700}
+.big kbd{font:inherit;font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.big.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.big.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--soft)}
+.fb .v{font-weight:800}.fb.ok .v{color:var(--ok)}.fb.bad .v{color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.empty{color:var(--mute);padding:28px 0;text-align:center}
+.foot{color:var(--mute);font-size:13px;margin-top:22px}
+@media(max-width:600px){.chip{min-height:32px;font-size:13px;padding:3px 10px}.modes .mode{padding:8px 12px}.q{grid-template-columns:44px 44px minmax(0,1fr)}.why{grid-column:1/-1}.cols span:last-child{display:none}}
+@media(prefers-reduced-motion:no-preference){.cell.head{transition:background .2s}.fb,.why{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Igaz vagy hamis?</h1>
+<p class="sub">A számításelmélet alapjai II. – gyakorló az 1. vizsgafeladathoz. Az állítások az előadásdiák és a mintavizsgák alapján készültek, mindegyikhez van magyarázat és diasor-hivatkozás.</p>
+<div class="modes" role="group" aria-label="Mód">
+<button class="mode" data-m="exam">Vizsga-szimuláció<span class="n">20 kérdés</span></button>
+<button class="mode" data-m="practice">Gyakorlás<span class="n">egyesével</span></button>
+<button class="mode" data-m="minta">Mintavizsga<span class="n">p.1</span></button>
+<button class="mode" data-m="wrong">Hibáim<span class="n" id="wn">0</span></button>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Témák"></div>
+<div class="tape" id="tape" aria-hidden="true"></div>
+<main id="app"></main>
+<p class="foot">Gyorsbillentyűk gyakorláskor: <b>I</b> = igaz, <b>H</b> = hamis, <b>Enter</b> = következő. A hibás válaszokat a böngésződ megjegyzi (Hibáim). „ea” = előadás sorszáma.</p>
+</div>
+<script>
+{
+const T={l0:"Nulladrendű logika",l1:"Elsőrendű logika",as:"Aszimptotika",tg:"Turing-gépek",sz:"Számosság",el:"Eldönthetőség",ch:"Chomsky, LKA",np:"P, NP",pr:"NP-teljes problémák",co:"coNP, köztes",ta:"Tár, PSPACE"};
+// [téma, állítás, igaz?, magyarázat, előadás, mintavizsgában?]
+const Q=[
+["l0","A (¬x ∧ y) ∨ (x ∧ ¬y ∧ z) formula konjunktív normálformájú.",0,"Ez DNF: a fő összekötő ∨, a tagjai elemi konjunkciók.",1,1],
+["l0","Az x ∨ ¬y ∨ z formula egyszerre KNF (1 tagú) és DNF (3 tagú).",1,"Egy klóz önmagában 1-tagú KNF, és minden literál egy elemi konjunkció, így 3-tagú DNF is.",1],
+["l0","x → y → z ∼₀ (x → y) → z",0,"Az implikációlánc jobbra zárójelez: x → (y → z). x=y=z=h esetén a bal oldal i, a jobb oldal h.",1,1],
+["l0","x → y → z ∼₀ x → (y → z)",1,"Ez az implikációlánc alapértelmezett zárójelezése.",1],
+["l0","F ⊨₀ φ pontosan akkor, ha F ∪ {¬φ} kielégíthetetlen.",1,"A szemantikus fogalmak kapcsolatáról szóló tétel.",1],
+["l0","F ⊨₀ φ pontosan akkor, ha F ∪ {φ} kielégíthető.",0,"Helyesen: F ∪ {¬φ} kielégíthetetlen. Pl. F={x}, φ=y: F ∪ {y} kielégíthető, de x ⊭₀ y.",1,1],
+["l0","φ kielégíthetetlen ⇔ ¬φ tautológia.",1,"Ha I ⊨₀ φ, akkor I ⊭₀ ¬φ, és fordítva.",1],
+["l0","Minden ítéletlogikai formulához van vele tautologikusan ekvivalens KNF.",1,"A hamis sorokhoz tartozó elemi diszjunkciók konjunkciója ilyen.",1],
+["l0","Egy klózban ugyanaz a változó kétszer is előfordulhat, pl. x ∨ ¬x ∨ y klóz.",0,"A klóz literáljai páronként különböző alapúak kell legyenek.",1],
+["l0","Az (x ∨ y) és (¬y ∨ z) klózpár rezolvense x ∨ z.",1,"Pontosan egy komplemens pár (y, ¬y) van, ezt elhagyva x ∨ z marad.",1],
+["l0","Az (x ∨ y) és (¬x ∨ ¬y) klózpárnak van rezolvense.",0,"Két komplemens literálpár van, így nincs rezolvens.",1],
+["l0","Egy S klózhalmaz kielégíthetetlen ⇔ S-ből rezolúcióval levezethető az üres klóz.",1,"A rezolúció helyességi és teljességi tétele.",1],
+["l0","A zárójelelhagyás precedenciája csökkenő sorrendben: ¬, ∧, ∨, →.",1,"Így szerepel az előadáson.",1],
+["l0","Egy n változós formula ítélettáblájának 2·n sora van.",0,"2ⁿ sora van (minden interpretációnak egy sor).",1],
+["l0","Ítéletkalkulusban algoritmikusan eldönthető, hogy egy formula tautológia-e.",1,"Véges sok interpretáció van, az ítélettáblából leolvasható (bár exponenciális).",7],
+["l0","Ítéletkalkulusbeli φ, ψ formulákról algoritmikusan eldönthető, hogy φ ∼₀ ψ.",1,"Ítélettáblák soronkénti összehasonlítása.",7],
+["l0","Horn-formula az a KNF, amelynek minden klóza legfeljebb egy negált literált tartalmaz.",0,"Legfeljebb egy pozitív (negálatlan) literált.",8],
+["l0","Egy 3KNF minden klóza pontosan 3, páronként különböző alapú literálból áll.",1,"kKNF: minden klóz pontosan k darab különböző alapú literál diszjunkciója.",8],
+["l0","kKNF az olyan KNF, amelynek minden klóza minden változót tartalmaz.",0,"Nem: minden klóz pontosan k darab (különböző alapú) literálból áll.",8],
+["l1","Ha p 2-aritású predikátumszimbólum, x és y individuumváltozók, akkor p(x, p(y, x)) elsőrendű formula.",0,"Predikátum argumentuma csak term lehet, p(y,x) atomi formula, nem term.",2,1],
+["l1","Ha f 2-aritású függvényszimbólum, x és y individuumváltozók, akkor ∀x f(x, y) elsőrendű formula.",0,"f(x,y) term, nem formula, így kvantor nem állhat előtte.",2],
+["l1","Ha p 2-aritású predikátum és f 1-aritású függvényszimbólum, akkor ∀x p(f(x), y) elsőrendű formula.",1,"f(x) term, p(f(x),y) atomi formula, kvantálható.",2],
+["l1","A ∀x∃y P(x, y) → Q(x) elsőrendű formula zárt.",0,"A kvantorok kötnek a legerősebben: (∀x∃y P(x,y)) → Q(x), így Q(x)-ben x szabad.",2],
+["l1","A ∀x(∃y P(x, y) → Q(x)) elsőrendű formula zárt.",1,"Itt Q(x) is a ∀x hatáskörében van.",2],
+["l1","Zárt elsőrendű formula igazságértéke nem függ a változókiértékeléstől.",1,"Előadáson tett észrevétel: ekkor |φ|ᴵ írható.",2],
+["l1","Egy elsőrendű interpretáció univerzuma lehet az üres halmaz.",0,"U tetszőleges, de nemüres halmaz.",2],
+["l1","¬∃x A ∼ ∀x ¬A",1,"Elsőrendű logikai törvény (kvantoros De Morgan).",2],
+["l1","∀x A ∨ ∀x B ∼ ∀x (A ∨ B)",0,"A ∀ a ∧-sal cserélhető fel (∀xA ∧ ∀xB ∼ ∀x(A∧B)), a ∨-gyal nem. Pl. A=páros(x), B=páratlan(x) a számokon.",2],
+["l1","∃x A ∨ ∃x B ∼ ∃x (A ∨ B)",1,"Elsőrendű logikai törvény.",2],
+["l1","Elsőrendű nyelvben a konstansszimbólumok aritása 0.",1,"Definíció szerint.",2],
+["l1","Elsőrendű formulában a kvantorok kötnek a legerősebben (∀, ∃, ¬, ∧, ∨, → a sorrend).",1,"Ez a precedenciasorrend zárójelelhagyáshoz.",2],
+["l1","Egy elsőrendű formula logikailag igaz, ha van olyan interpretáció és változókiértékelés, amelyben igaz.",0,"Ez a kielégíthetőség. Logikailag igaz: minden I, κ-ra igaz.",2],
+["l1","A ∀x P(x) → P(c) formula logikailag igaz.",1,"Ha P minden elemre igaz, akkor c értelmezésére is.",2],
+["as","10·log₂ n = Θ(log₃ n)",1,"Logaritmusok csak konstans szorzóban térnek el.",2,1],
+["as","5n² + 3n + 7 = O((4/5)ⁿ)",0,"(4/5)ⁿ → 0, egy pozitív polinomot semmilyen c·(4/5)ⁿ nem korlátoz felülről.",2],
+["as","n¹⁰⁰ = O(1,01ⁿ)",1,"Minden polinom O(cⁿ) bármely c > 1-re.",2],
+["as","2ⁿ = Θ(3ⁿ)",0,"2ⁿ/3ⁿ → 0, így 2ⁿ = O(3ⁿ), de nem Ω(3ⁿ).",2],
+["as","2ⁿ = O(3ⁿ)",1,"c > d > 1 esetén dⁿ = O(cⁿ).",2],
+["as","Ha f, g : ℕ → ℝ₀⁺ és lim f(n)/g(n) = 2/3, akkor f(n) = Ω(g(n)).",1,"Pozitív konstans határérték ⇒ Θ, tehát Ω is.",2],
+["as","Ha lim f(n)/g(n) = 0, akkor f(n) = Ω(g(n)).",0,"Ekkor f = O(g), de f ≠ Ω(g).",2],
+["as","log n = O(√n)",1,"log n = O(n^c) minden c > 0-ra.",2],
+["as","√n = O(log² n)",0,"Fordítva igaz: log² n = O(√n).",2],
+["as","f = O(g) ⇔ g = Ω(f)",1,"O és Ω fordítottan szimmetrikus.",2],
+["as","Az O reláció szimmetrikus.",0,"n = O(n²), de n² ≠ O(n). Csak Θ szimmetrikus.",2],
+["as","n² + n·log n = Θ(n²)",1,"Az összeg nagyságrendje a domináns tagé.",2],
+["as","Θ ekvivalenciareláció az ℕ → ℝ₀⁺ függvények halmazán.",1,"Reflexív, szimmetrikus, tranzitív.",2],
+["tg","Az egyszalagos DTG δ átmenetfüggvénye a teljes (Q∖{qᵢ,qₙ}) × Γ halmazon értelmezett.",1,"Definíció szerint.",3],
+["tg","A Turing-gép definíciójában Σ ⊆ Γ és ⊔ ∈ Σ.",0,"⊔ ∈ Γ∖Σ: az üres jel nem bemenő jel.",3],
+["tg","A Church–Turing-tézis egy bizonyított tétel.",0,"Nem tétel, nem bizonyítható: az algoritmus intuitív fogalmát használja.",3],
+["tg","Egy egyszalagos TG konfigurációja uqv alakú, ahol q ∈ Q, u, v ∈ Γ* és v ≠ ε.",1,"Definíció szerint (a fej v első betűjén áll).",3],
+["tg","Ha az M = (Q,{0,1},{0,1,⊔,x},δ,q₀,qᵢ,qₙ) DTG az 1101 inputon elérte a 01qᵢ⊔x01 konfigurációt, akkor 1101 ∈ L(M).",1,"qᵢ állapotú konfiguráció elfogadó konfiguráció.",3],
+["tg","Determinisztikus TG-nek egy inputra lehet elfogadó és elutasító számítása is.",0,"DTG-nek egy inputra egyetlen számítása van.",4],
+["tg","Legyen M = ⟨Q,Σ,Γ,δ,q₀,qᵢ,qₙ⟩ NTG. Ekkor bármely q ∈ Q∖{qᵢ,qₙ}, a ∈ Γ esetén |δ(q,a)| ≥ 1.",0,"NTG-nél δ(q,a) lehet üres halmaz is (a számítás elakad).",4,1],
+["tg","Egy NTG pontosan akkor fogad el egy u szót, ha u minden lehetséges számítása elfogadó konfigurációban végződik.",0,"Elég egyetlen elfogadó számítás.",4],
+["tg","Ha egy NTG-nek u-n van nem termináló számítása, akkor u ∉ L(M).",0,"Lehet közben elfogadó számítása is, és az elég.",4],
+["tg","Ha egy NTG-nek u-n van nem termináló és elfogadó konfigurációban végződő számítása is, akkor u ∉ L(M).",0,"Egy elfogadó számítás elég, tehát u ∈ L(M).",4],
+["tg","Minden nemdeterminisztikus Turing-géphez készíthető vele ekvivalens determinisztikus Turing-gép.",1,"A számítási fa szélességi bejárásával.",4,1],
+["tg","Minden O(f(n)) időkorlátos NTG-hez létezik vele ekvivalens O(f²(n)) időkorlátos DTG.",0,"Csak 2^O(f(n)) ismert. Az O(f²) a többszalagos → egyszalagos szimulációé.",4],
+["tg","Minden f(n) = Ω(n) időkorlátos k-szalagos TG-hez van ekvivalens O(f²(n)) időkorlátos egyszalagos TG.",1,"A többszalagos TG szimulációjáról szóló tétel.",4],
+["tg","Minden egyszalagos TG-hez van vele ekvivalens, egy irányban végtelen szalagos TG.",1,"Két egyirányú szalaggal, majd egy szalaggal szimulálva.",4],
+["tg","Az {a < b} ábécé feletti szavak hossz-lexikografikus rendezésében ba előbb van, mint aaa.",1,"Előbb a hossz dönt: |ba| = 2 < 3.",4],
+["tg","Legyen V = {p, q, r} rendezett ábécé, p < q < r. V* hossz-lexikografikus rendezésében qqpqp előbb van, mint qrrp.",0,"qrrp rövidebb (4 < 5), ezért az van elöl.",4,1],
+["tg","Egy NTG f(n) időkorlátos, ha minden n hosszú elfogadott inputhoz van legfeljebb f(n) lépéses elfogadó számítás.",0,"Az összes számításnak (a számítási fa magasságának) legfeljebb f(n)-nek kell lennie.",4],
+["tg","Egy NTG eldönti L-et, ha felismeri, és minden input számítási fája véges, minden levele elfogadó vagy elutasító konfiguráció.",1,"Az NTG-vel való eldöntés definíciója.",4],
+["tg","A k-szalagos TG kezdőkonfigurációjában az input az első szalagon van, a többi szalag üres.",1,"Definíció szerint.",4],
+["tg","Egy TG futási ideje egy u szón végtelen, ha nem jut el megállási konfigurációba.",1,"A futási idő definíciója.",3],
+["tg","Az S (helyben maradó) lépések elhagyásával csökken a Turing-gépek számítási ereje.",0,"Egy S lépés helyettesíthető egy jobbra és egy balra lépéssel egy új állapoton keresztül.",3],
+["sz","{0,1}* hatványhalmaza kontinuum számosságú.",1,"|P({0,1}*)| = |{0,1}^ℕ| = |ℝ| (karakterisztikus sorozatok).",5,1],
+["sz","{0,1}* kontinuum számosságú.",0,"Megszámlálhatóan végtelen: a hossz-lexikografikus felsorolás bijekció ℕ-mel.",5],
+["sz","|ℕ| = |ℚ|",1,"A racionális számok megszámlálhatóan végtelenek.",5],
+["sz","Ha A valódi részhalmaza a B halmaznak, akkor B-nek nagyobb a számossága, mint A-nak.",0,"ℕ ⊊ ℤ, de |ℕ| = |ℤ|.",5],
+["sz","Minden H halmazra |P(H)| > |H|.",1,"Cantor tétele, átlós módszerrel.",5],
+["sz","|ℝ| = |(0, 1)|",1,"tg(π(x − 1/2)) bijekció.",5],
+["sz","Megszámlálhatóan sok megszámlálható halmaz uniója megszámlálható.",1,"Ugyanaz a konstrukció, mint |ℕ×ℕ| = |ℕ|-nél.",5],
+["sz","A Turing-gépek halmaza kontinuum számosságú.",0,"A kódolás injekció {0,1}*-ba, tehát megszámlálható.",5],
+["sz","Létezik nem Turing-felismerhető nyelv.",1,"Megszámlálható sok TG, kontinuum sok nyelv.",5],
+["sz","Ha létezik injekció A-ból B-be és B-ből A-ba is, akkor |A| = |B|.",1,"Cantor–Bernstein–Schröder-tétel.",5],
+["sz","A TG-kódolásban ⟨M⟩-en belül az átmenetek kódjait 111 választja el egymástól.",0,"Az átmeneteket 11 választja el; 111 a ⟨M, w⟩ = ⟨M⟩111w-ben áll.",5],
+["sz","A végtelen bitsorozatok {0,1}^ℕ halmaza megszámlálhatóan végtelen.",0,"Kontinuum számosságú (Cantor-féle átlós módszer).",5],
+["el","RE ⊆ R",0,"Lᵤ ∈ RE∖R.",5],
+["el","R ⊆ RE",1,"Minden eldönthető nyelv felismerhető is.",3],
+["el","L_átló ∈ RE",0,"L_átló ∉ RE (átlós módszer).",5],
+["el","Lᵤ ∈ RE ∖ R",1,"Univerzális TG-pel felismerhető, de nem eldönthető.",5],
+["el","Lₕ ∈ R",0,"A megállási probléma eldönthetetlen (Lᵤ ≤ Lₕ).",5],
+["el","Lₕ komplementere felismerhető Turing-géppel.",0,"Lₕ ∈ RE∖R, így a komplementere nem RE.",5],
+["el","Ha L ∈ RE és L̄ ∈ RE, akkor L ∈ R.",1,"A két felismerőt felváltva futtatva mindig megállunk.",5],
+["el","RE zárt a komplementer-képzésre.",0,"Lᵤ ∈ RE, de L̄_u ∉ RE.",5],
+["el","R zárt a komplementer-képzésre.",1,"qᵢ és qₙ felcserélésével.",5],
+["el","Ha L ∈ RE és L ≤ L′, akkor L′ ∈ RE.",0,"Rossz irány: a jobb oldal tulajdonsága öröklődik a bal oldalra, nem fordítva.",5,1],
+["el","Ha L′ ∈ RE és L ≤ L′, akkor L ∈ RE.",1,"A visszavezetésről szóló tétel.",5],
+["el","Ha L ∉ R és L ≤ L′, akkor L′ ∉ R.",1,"A tétel következménye (indirekt).",5],
+["el","Ha L₁ ≤ L₂ és L₂ ∈ R, akkor L₁ ∈ R.",1,"A visszavezetésről szóló tétel.",5],
+["el","Ha L₁ ≤ L₂ és L₁ ∈ R, akkor L₂ ∈ R.",0,"Bármilyen eldönthető nyelv visszavezethető pl. Lᵤ-ra is.",5],
+["el","A visszavezetéshez használt f függvénynek injektívnek kell lennie.",0,"Sem injektivitás, sem szürjektivitás nem kell.",5],
+["el","A (kiszámítható függvénnyel való) visszavezetés tranzitív.",1,"g ∘ f is kiszámítható.",6],
+["el","Ha A ⊆ B és A eldönthetetlen, akkor B is eldönthetetlen.",0,"Lᵤ ⊆ Σ*, de Σ* eldönthető.",5],
+["el","Minden Turing-felismerhető nyelv egyúttal Turing-eldönthető is.",0,"Lᵤ felismerhető, de nem eldönthető.",3],
+["el","Rice-tétel: ha 𝒫 ⊆ RE nemtriviális tulajdonság, akkor L_𝒫 ∉ R.",1,"Ez a Rice-tétel.",6],
+["el","Eldönthető, hogy egy TG által felismert nyelv üres-e.",0,"Rice-tétel (𝒫 = {∅}).",6],
+["el","Eldönthető, hogy egy TG elfogadja-e az üres szót.",0,"Rice-tétel (𝒫 = {L ∈ RE | ε ∈ L}).",6],
+["el","L_PMP ∈ RE",1,"A dominósorozatokat shortlex sorrendben kipróbálva.",6],
+["el","L_PMP ∈ R",0,"Lᵤ ≤ L_MPMP ≤ L_PMP.",6],
+["el","A PMP egy megoldásában minden dominót legfeljebb egyszer lehet felhasználni.",0,"A dominók többször is felhasználhatók.",6],
+["el","Eldönthetetlen, hogy egy környezetfüggetlen grammatika egyértelmű-e.",1,"L_ECF ∉ R (PMP-ből).",6],
+["el","Eldönthető, hogy két környezetfüggetlen grammatika ugyanazt a nyelvet generálja-e.",0,"L(G₁) = L(G₂) eldönthetetlen.",6],
+["el","Eldönthetetlen, hogy két CF grammatika által generált nyelvek metszete üres-e.",1,"PMP visszavezethető rá.",6],
+["el","ValidityPred ∈ R",0,"L_PMP ≤ ValidityPred, így eldönthetetlen.",7],
+["el","SatPred ∈ RE",0,"UnsatPred ∈ RE∖R, és SatPred = UnsatPred komplementere, így SatPred ∉ RE.",7],
+["el","UnsatPred ∈ RE",1,"Elsőrendű rezolúció: pontosan a kielégíthetetlen formulákra áll meg igennel.",7],
+["el","Az elsőrendű logikában algoritmikusan eldönthető, hogy egy formula kielégíthető-e.",0,"SatPred ∉ R.",7],
+["el","Egy f szófüggvényt kiszámító TG f(u)-t az első szalagján adja meg.",0,"Az utolsó szalagján.",5],
+["el","Egy f szófüggvényt kiszámító TG-nek minden u inputon meg kell állnia.",1,"A kiszámítás definíciója szerint.",5],
+["el","Tetszőleges (nemlineáris) diophantoszi egyenletek megoldhatósága eldönthetetlen.",1,"Hilbert 10. problémája (Matyijaszevics, 1970).",10],
+["ch","Ha L felismerhető veremautomatával, akkor Turing-géppel is.",1,"𝓛₂ ⊆ RE.",7,1],
+["ch","Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggő.",1,"Az LKA-val felismerhető nyelvek pontosan az 1-típusúak.",7],
+["ch","Minden lineárisan korlátolt automatával eldönthető nyelv generálható 0-típusú grammatikával.",1,"𝓛₁ ⊆ 𝓛₀.",7,1],
+["ch","𝓛₁ = R, azaz a környezetfüggő nyelvek pontosan az eldönthető nyelvek.",0,"𝓛₁ ⊊ R (átlós nyelv LKA-kra).",7],
+["ch","𝓛₀ = RE",1,"Grammatika ↔ TG kölcsönös konstrukció.",7],
+["ch","Minden környezetfüggetlen nyelv felismerhető determinisztikus veremautomatával.",0,"𝓛_detVA ⊊ 𝓛₂.",3],
+["ch","Az LKA egy korlátos munkaterületű nemdeterminisztikus TG.",1,"A fej nem hagyhatja el a két végjel közötti részt.",7],
+["ch","Minden 0-típusú grammatikához van L(G)-t felismerő NTG.",1,"Nemdeterminisztikusan szimulálja a levezetést.",7],
+["ch","A determinisztikus veremautomatával felismerhető nyelvek osztálya zárt a komplementerképzésre.",1,"Q∖F elfogadó állapothalmazzal.",6],
+["ch","Minden Chomsky-normálformájú grammatika egyben hossz-nemcsökkentő is.",1,"A → BC, A → a szabályok; S → ε csak a megengedett kivétel (KES) formájában.",7],
+["ch","A G = ({S,A,B,C},{x,y,z},S,{S→AB, A→AB|x, B→CB|y|z, BC→SC|BA}) grammatika Kuroda-normálformájú.",1,"Minden szabály A→a, A→BC vagy AB→CD alakú.",7],
+["np","Tudjuk, hogy P ⊆ NP.",1,"A DTG az NTG speciális esete.",8],
+["np","Tudjuk, hogy P ≠ NP.",0,"Nyitott kérdés (Millenniumi probléma).",8],
+["np","Ha L NP-teljes, akkor minden NP-beli nyelv visszavezethető rá.",1,"NP-nehézség definíciója (polinom időben).",8,1],
+["np","Ha egy NP-teljes nyelv P-beli, akkor P = NP.",1,"Tétel az előadásról.",8],
+["np","Ha L NP-teljes, L ≤ₚ L′ és L′ ∈ NP, akkor L′ NP-teljes.",1,"Az NP-teljesség bizonyításának eszköze.",8],
+["np","Ha L NP-teljes és L′ ≤ₚ L, akkor L′ NP-teljes.",0,"Ez csak L′ ∈ NP-t adja. Pl. bármely P-beli nyelv visszavezethető SAT-ra.",8],
+["np","Ha L₁ ≤ₚ L₂ és L₂ ∈ P, akkor L₁ ∈ P.",1,"P zárt a polinom idejű visszavezetésre.",8],
+["np","Minden NP-teljes nyelv eldönthető determinisztikus Turing-géppel.",1,"NP ⊆ EXPTIME ⊆ R.",8],
+["np","Cook–Levin-tétel: SAT NP-teljes.",1,"SAT = kielégíthető nulladrendű KNF-ek.",8],
+["np","2SAT NP-teljes.",0,"2SAT ∈ P (implikációs gráf erősen összefüggő komponensei). NP-teljes csak P = NP esetén lehetne.",8],
+["np","3SAT NP-teljes.",1,"SAT ≤ₚ 3SAT.",8],
+["np","HORNSAT ∈ P",1,"Minimális modell építése.",8],
+["np","Minden f : ℕ → ℕ esetén TIME(f(n)) ⊆ NTIME(f(n)).",1,"A DTG speciális NTG.",8],
+["np","NTIME(f(n)) ⊆ TIME(2^O(f(n)))",1,"Az NTG determinisztikus szimulációja.",8],
+["np","L ∈ NP pontosan akkor, ha minden igen-példányához van polinom méretű, polinom időben ellenőrizhető tanú.",1,"NP tanús jellemzése.",8],
+["np","A Részletösszeg probléma polinom időben visszavezethető a 3SAT problémára.",1,"Részletösszeg ∈ NP, 3SAT NP-teljes.",10],
+["np","Ha készítünk egy az IHK nyelvet polinom időben eldöntő determinisztikus TG-t, akkor P = NP.",1,"IHK NP-teljes. (És megvan az 1M$.)",9,1],
+["np","Ha tudunk Részletösszeg-et polinom időben eldöntő DTG-t készíteni, akkor minden NP-beli nyelvhez is készíthető polinom idejű DTG.",1,"Részletösszeg NP-teljes ⇒ P = NP.",10],
+["np","A polinom idejű visszavezetés tranzitív.",1,"p₁(n) + p₂(n + p₁(n)) is polinom.",8],
+["np","Egy L nyelv NP-nehéz, ha L ∈ NP.",0,"NP-nehéz: minden NP-beli nyelv ≤ₚ L. Az L ∈ NP a teljesség másik feltétele.",8],
+["pr","A 2Színezés probléma NP-teljes.",0,"2Színezés ∈ P (páros gráf, szélességi bejárás).",9],
+["pr","A 3Színezés probléma NP-teljes.",1,"3SAT ≤ₚ 3Színezés.",9],
+["pr","Ha a G egyszerű gráf 4-színezhető, akkor 7-színezhető is.",1,"Több szín mindig elég, ha kevesebb is elég.",9,1],
+["pr","Ha a G egyszerű gráf 4-színezhető, akkor 3-színezhető is.",0,"K₄ 4-színezhető, de nem 3-színezhető.",9],
+["pr","Az n csúcsú teljes gráf (Kₙ) (n−1)-színezhető.",0,"Bármely két csúcs szomszédos, n szín kell.",9],
+["pr","Egy 5 csúcsú kör 3-színezhető, de nem 2-színezhető.",1,"Páratlan kör nem páros gráf.",9],
+["pr","Ha a 10 csúcsú G egyszerű gráfban van 6 méretű klikk, akkor G minden lefogó ponthalmaza legalább 5 elemű.",1,"A lefogó komplementere független; egy klikkből legfeljebb 1 csúcs lehet független halmazban.",9,1],
+["pr","Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű.",0,"Csak az következik, hogy van ≤ 4 elemű lefogó. Ellenpélda: 10 csúcsú élmentes gráf, ott ∅ is lefogó.",9],
+["pr","Ha a 10 csúcsú G gráfban van 6 méretű független ponthalmaz, akkor van legfeljebb 4 elemű lefogó ponthalmaza.",1,"A független halmaz komplementere lefogó.",9],
+["pr","Ha G-nek van k méretű lefogó ponthalmaza, akkor minden k ≤ k′ ≤ |V(G)|-re van k′ méretű is.",1,"Lefogó halmazhoz csúcsot adva lefogó marad.",9],
+["pr","S ⊆ V(G) független ponthalmaz ⇔ V(G)∖S lefogó ponthalmaz.",1,"Ez adja a Független ≤ₚ Lefogó visszavezetést.",9],
+["pr","A Klikk probléma NP-teljes.",1,"Független ponthalmaz ≤ₚ Klikk (komplementer gráf).",9],
+["pr","A TSP nyelv (van-e ≤ K súlyú H-kör) NP-teljes.",1,"IHK ≤ₚ TSP.",9,1],
+["pr","Az IHK (irányítatlan Hamilton-kör) NP-teljes.",1,"SAT ≤ₚ HÚ ≤ₚ IHÚ ≤ₚ IHK.",9],
+["pr","A Részgráfizomorfizmus nyelv eldönthetetlen.",0,"NP-teljes, tehát eldönthető.",10,1],
+["pr","A Részgráfizomorfizmus nyelv NP-teljes.",1,"IHK ≤ₚ Részgráfizomorfizmus.",10],
+["pr","Tudjuk, hogy a Gráfizomorfizmus nyelv NP-teljes.",0,"NP-köztes jelölt; nem ismert sem P-belisége, sem NP-teljessége.",10],
+["pr","A Partíció probléma NP-teljes.",1,"Részletösszeg ≤ₚ Partíció.",10],
+["pr","A Hátizsák probléma NP-teljes.",1,"Részletösszeg ≤ₚ Hátizsák.",10],
+["pr","A Ládapakolás probléma NP-teljes.",1,"Partíció ≤ₚ Ládapakolás.",10],
+["pr","A lineáris diophantoszi egyenlőtlenségrendszer egész megoldhatósága eldönthetetlen.",0,"NP-teljes (és így eldönthető). A nemlineáris egyenletek eldönthetetlenek.",10],
+["pr","Hamilton-körnek nevezzük a gráf minden élét pontosan egyszer tartalmazó kört.",0,"Az Euler-kör. A Hamilton-kör minden csúcsot tartalmaz pontosan egyszer.",9],
+["pr","A Hipergráf lefogó ponthalmaz probléma NP-teljes.",1,"A Lefogó ponthalmaz a speciális esete.",9],
+["pr","Elér ∈ P",1,"Szélességi bejárás; Elér ∈ TIME(n²).",11],
+["co","coNP = NP̄ (az NP osztály halmazelméleti komplementere).",0,"coNP = {L | L̄ ∈ NP}. Pl. P ⊆ NP ∩ coNP, míg NP ∩ NP̄ = ∅.",10],
+["co","Ha L̄ NP-teljes, akkor L coNP-teljes.",1,"L C-teljes ⇔ L̄ coC-teljes.",10,1],
+["co","Tudjuk, hogy NP ≠ coNP.",0,"Csak sejtés.",10],
+["co","P = coP",1,"qᵢ és qₙ felcserélése.",10],
+["co","Unsat (kielégíthetetlen nulladrendű formulák) coNP-teljes.",1,"Komplementere (kielégíthető formulák) NP-teljes.",10],
+["co","Tudjuk, hogy Taut NP-beli.",0,"Taut coNP-teljes; ha NP-beli lenne, NP = coNP következne.",10],
+["co","Ha egy coNP-teljes nyelv NP-beli, akkor NP = coNP.",1,"Tétel az előadásról.",10],
+["co","Tudjuk, hogy léteznek NP-köztes nyelvek.",0,"Csak ha P ≠ NP (Ladner-tétel), ezt pedig nem tudjuk.",10,1],
+["co","Ha P ≠ NP, akkor létezik NP-köztes nyelv.",1,"Ladner-tétel.",10],
+["co","PRÍMEK ∈ coNP",1,"Egy nemtriviális osztó cáfolja a prímséget.",10],
+["co","PRÍMEK ∈ P",1,"AKS-prímteszt (2002).",10],
+["co","P ⊆ NP ∩ coNP",1,"P ⊆ NP és P = coP ⊆ coNP.",10],
+["co","A Teljes párosítás (páros gráfban) P-beli.",1,"Magyar módszer.",10],
+["co","Az NP-köztes nyelv olyan NP-beli nyelv, ami nem P-beli és nem NP-teljes.",1,"Definíció.",10],
+["ta","Az offline Turing-gépek nem írhatják át az első szalagjuk tartalmát.",1,"Az első (bemeneti) szalag csak olvasható.",11,1],
+["ta","A számító offline TG utolsó szalagja csak írható.",1,"Ez a kimeneti szalag.",11],
+["ta","Minden szófüggvényt kiszámító offline TG-nek legfeljebb 3 szalagja van.",0,"A munkaszalagok száma tetszőleges.",11],
+["ta","Az offline TG többlet tárigényébe beleszámítanak a bemeneti szalag cellái.",0,"Csak azok a cellák, amelyeken valamelyik munkaszalag feje járt.",11],
+["ta","Minden f : ℕ → ℝ₀⁺ függvényre SPACE(f(n)) ⊆ TIME(f(n)).",0,"Tárral exponenciálisan sok lépés is járhat (pl. L ⊆ P, de log n idő kevés).",11,1],
+["ta","NP ⊆ PSPACE",1,"Időkorlát egyben tárkorlát is.",11],
+["ta","Ha f(n) ≥ log n, akkor NSPACE(f(n)) ⊆ SPACE(f²(n)).",1,"Savitch-tétel.",11],
+["ta","PSPACE = NPSPACE",1,"Savitch-tétel következménye.",11],
+["ta","Tudjuk, hogy L = NL.",0,"Nyitott kérdés.",11],
+["ta","NL = coNL",1,"Immerman–Szelepcsényi-tétel.",11],
+["ta","NL ⊆ P",1,"Elérhetőségi módszer a polinom méretű konfigurációs gráfon.",11],
+["ta","P ⊊ EXPTIME (valódi tartalmazás) bizonyított.",1,"Hierarchia-tétel (I).",11],
+["ta","NL ⊊ PSPACE (valódi tartalmazás) bizonyított.",1,"Hierarchia-tétel (I).",11],
+["ta","Tudjuk, hogy P ≠ PSPACE.",0,"Csak sejtés.",11],
+["ta","Elér ∈ SPACE(log² n)",1,"ÚT(x,y,i) rekurzió, O(log n) darab O(log n) hosszú hármas.",11],
+["ta","Elér ∈ NL",1,"Nemdeterminisztikus lépegetés, a lépésszám számolásával.",11],
+["ta","Elér NL-teljes a logaritmikus tárral történő visszavezetésre nézve.",1,"Konfigurációs gráf log tárral előállítható.",11],
+["ta","Ha egy NL-teljes nyelv L-beli, akkor L = NL.",1,"L zárt a log táras visszavezetésre.",11],
+["ta","Minden TG-hez megadható vele ekvivalens offline TG.",1,"Az inputot átmásolja egy munkaszalagra.",11],
+["ta","L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME",1,"Hierarchia-tétel (II).",11],
+["ta","QSAT (igaz teljesen kvantifikált Boole-formulák) PSPACE-teljes.",1,"Tétel a 12. előadásról.",12],
+["ta","A Földrajzi játék PSPACE-teljes.",1,"QSAT (alternáló, KNF magú) ≤ₚ Földrajzi játék.",12],
+["ta","Az 1-típusú szóprobléma PSPACE-teljes.",1,"Bizonyítás nélkül kimondva.",12],
+["ta","Egy teljesen kvantifikált Boole-formula igazságértéke függ a változókiértékeléstől.",0,"Zárt, minden változó kötött.",12],
+["ta","A Helyben elfogadás probléma PSPACE-teljes.",1,"Tétel a 12. előadásról.",12]
+];
+const DATA=Q.map((q,i)=>({id:i,t:q[0],s:q[1],a:!!q[2],w:q[3],ea:q[4],m:!!q[5]}));
+const MINTA=["A (¬x ∧ y)","p(x, p(y, x))","10·log₂ n","|δ(q,a)| ≥ 1","Minden nemdeterminisztikus Turing-géphez","hatványhalmaza kontinuum","felismerhető veremautomatával","generálható 0-típusú","qqpqp","Ha L ∈ RE és L ≤ L′","Ha L NP-teljes, akkor minden NP-beli","7-színezhető","6 méretű klikk","IHK nyelvet polinom","Részgráfizomorfizmus nyelv eldönthetetlen","A TSP nyelv","léteznek NP-köztes","Ha L̄ NP-teljes","SPACE(f(n)) ⊆ TIME","nem írhatják át"];
+const mintaSet=MINTA.map(k=>DATA.find(d=>d.s.includes(k))).filter(Boolean);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let wrong=new Set(store.get("szelm2-wrong",[]));
+let topics=new Set(store.get("szelm2-topics",Object.keys(T)));
+let mode=store.get("szelm2-mode","exam");
+let exam=null, prac=null;
+const app=document.getElementById("app"),tape=document.getElementById("tape");
+const saveWrong=()=>{store.set("szelm2-wrong",[...wrong]);document.getElementById("wn").textContent=wrong.size};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>DATA.filter(d=>topics.has(d.t));
+function drawChips(){
+  const c=document.getElementById("chips");
+  c.innerHTML=`<button class="chip" data-all="1" aria-pressed="${topics.size===Object.keys(T).length}">Mind</button>`+Object.entries(T).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join("");
+  c.style.display=(mode==="minta"||mode==="wrong")?"none":"flex";
+}
+function drawTape(list,cur,state){
+  tape.innerHTML=list.map((d,i)=>{const st=state(i);return `<div class="cell ${st}${i===cur?" head":""}">${i+1}</div>`}).join("")+`<div class="end">⊔</div>`;
+  const h=tape.querySelector(".head");if(h)h.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+}
+function setMode(m){
+  mode=m;store.set("szelm2-mode",m);
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  drawChips();
+  if(m==="exam"||m==="minta")newExam(m==="minta");else newPractice();
+}
+// ---- vizsga mód
+function newExam(minta){
+  const p=minta?mintaSet:shuffle(pool()).slice(0,20);
+  exam={list:p,ans:p.map(()=>null),done:false,minta};drawExam();
+}
+function drawExam(){
+  const e=exam;
+  if(!e.list.length){app.innerHTML=`<div class="sheet empty">Válassz legalább egy témát.</div>`;tape.innerHTML="";return}
+  const answered=e.ans.filter(a=>a!==null).length;
+  const good=e.done?e.list.filter((d,i)=>e.ans[i]===d.a).length:0;
+  const cur=e.done?-1:e.ans.findIndex(a=>a===null);
+  drawTape(e.list,cur,i=>e.done?(e.ans[i]===e.list[i].a?"ok":"bad"):(e.ans[i]!==null?"on":""));
+  let head=e.done?`<div class="result"><div class="score">${good}<span style="font-size:.45em;color:var(--mute)"> / ${e.list.length}</span></div><p>${good>=17?"Ez az 1. feladat szinte hibátlan.":good>=13?"Jó alap – nézd át a pirosakat, ott vannak a csapdák.":"Érdemes témánként gyakorolni, a hibáid elmentődtek a Hibáim közé."} A teljes vizsga 60 pontos; ez a rész 20 pontot ér.</p></div>`:"";
+  app.innerHTML=`<section class="sheet">
+  <div class="sheethead"><b>${e.minta?"Mintavizsga – 1. feladat":"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba."}</b><span class="stats">${e.done?"":`<span><b>${answered}</b> / ${e.list.length} kitöltve</span>`}<span>maximum ${e.list.length}×1 pont</span></span></div>
+  ${head}
+  <div class="cols"><span>igaz</span><span>hamis</span><span></span></div>
+  ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad skip":a===d.a?"ok":"bad"):"";
+    return `<div class="q ${cls}" data-i="${i}">
+    <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
+    <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
+    <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea</span></div>
+    ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}
+    </div>`}).join("")}
+  <div class="bar">${e.done?`<button class="btn" id="again">Új lap</button>`:`<button class="btn" id="submit">Beadom</button><button class="btn ghost" id="again">Új lap</button>`}</div>
+  </section>`;
+}
+app.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(mode==="exam"||mode==="minta"){
+    if(b.classList.contains("box")&&!exam.done){const i=+b.closest(".q").dataset.i,v=b.dataset.v==="1";exam.ans[i]=exam.ans[i]===v?null:v;
+      const q=b.closest(".q");q.querySelectorAll(".box").forEach(x=>x.setAttribute("aria-pressed",exam.ans[i]===(x.dataset.v==="1")));
+      const answered=exam.ans.filter(a=>a!==null).length;const s=app.querySelector(".sheethead .stats b");if(s)s.textContent=answered;
+      drawTape(exam.list,exam.ans.findIndex(a=>a===null),k=>exam.ans[k]!==null?"on":"");return}
+    if(b.id==="submit"){exam.done=true;exam.list.forEach((d,i)=>{if(exam.ans[i]===d.a)wrong.delete(d.id);else wrong.add(d.id)});saveWrong();drawExam();window.scrollTo({top:0,behavior:"smooth"});return}
+    if(b.id==="again"){newExam(exam.minta);window.scrollTo({top:0});return}
+  }else{
+    if(b.dataset.ans!==undefined)answer(b.dataset.ans==="1");
+    if(b.id==="next")nextQ();
+  }
+});
+// ---- gyakorló mód
+function newPractice(){
+  const base=mode==="wrong"?DATA.filter(d=>wrong.has(d.id)):pool();
+  prac={order:shuffle(base),i:0,got:null,ok:0,n:0,streak:0,hist:[]};drawPractice();
+}
+function drawPractice(){
+  const p=prac;
+  if(!p.order.length){tape.innerHTML="";app.innerHTML=`<div class="sheet empty">${mode==="wrong"?"Nincs mentett hibád – szép munka. Írj egy vizsga-szimulációt, és ami elcsúszik, ide kerül.":"Válassz legalább egy témát."}</div>`;return}
+  if(p.i>=p.order.length){p.order=shuffle(p.order);p.i=0;p.hist=[]}
+  const d=p.order[p.i];
+  const start=Math.max(0,p.hist.length-14);const vis=p.hist.slice(start);
+  drawTape(vis.concat([null]),vis.length,k=>vis[k]===undefined||vis[k]===null?"on":vis[k]?"ok":"bad");
+  const g=p.got;const right=g!==null&&g===d.a;
+  app.innerHTML=`<section class="sheet card">
+  <div class="sheethead"><span class="tag" style="margin:0">${esc(T[d.t])} · ${d.ea}. előadás${d.m?" · mintavizsgában is":""}</span>
+  <span class="stats"><span><b>${p.ok}</b>/${p.n} helyes</span><span>sorozat: <b>${p.streak}</b></span><span>${mode==="wrong"?`<b>${p.order.length}</b> mentett hiba`:`${p.i+1}/${p.order.length}`}</span></span></div>
+  <p class="stmt">${esc(d.s)}</p>
+  <div class="ans">
+   <button class="big${g!==null&&d.a?" ok":""}${g===true&&!d.a?" bad":""}" data-ans="1" ${g!==null?"disabled":""}>Igaz<kbd>I</kbd></button>
+   <button class="big${g!==null&&!d.a?" ok":""}${g===false&&d.a?" bad":""}" data-ans="0" ${g!==null?"disabled":""}>Hamis<kbd>H</kbd></button>
+  </div>
+  ${g!==null?`<div class="fb ${right?"ok":"bad"}"><span class="v">${right?"Helyes":"Nem"} – az állítás ${d.a?"igaz":"hamis"}.</span> ${esc(d.w)}</div>
+  <div class="bar"><button class="btn" id="next">Következő<kbd style="font:inherit;opacity:.7;margin-left:8px;font-weight:400">Enter</kbd></button></div>`:""}
+  </section>`;
+  if(g!==null)document.getElementById("next").focus();
+}
+function answer(v){
+  const p=prac;if(!p||p.got!==null)return;const d=p.order[p.i];
+  p.got=v;p.n++;const r=v===d.a;
+  if(r){p.ok++;p.streak++;wrong.delete(d.id)}else{p.streak=0;wrong.add(d.id)}
+  p.hist.push(r);saveWrong();drawPractice();
+}
+function nextQ(){
+  const p=prac;if(!p||p.got===null)return;
+  if(mode==="wrong"){const d=p.order[p.i];if(!wrong.has(d.id)){p.order.splice(p.i,1)}else p.i++}else p.i++;
+  p.got=null;drawPractice();
+}
+document.addEventListener("keydown",ev=>{
+  if(mode!=="practice"&&mode!=="wrong")return;if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+  const k=ev.key.toLowerCase();
+  if(k==="i")answer(true);else if(k==="h")answer(false);else if((k==="enter"||k===" ")&&prac&&prac.got!==null){ev.preventDefault();nextQ()}
+});
+document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest(".mode");if(b)setMode(b.dataset.m)});
+document.getElementById("chips").addEventListener("click",ev=>{
+  const b=ev.target.closest(".chip");if(!b)return;
+  if(b.dataset.all){topics=topics.size===Object.keys(T).length?new Set():new Set(Object.keys(T))}
+  else{topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t)}
+  store.set("szelm2-topics",[...topics]);setMode(mode);
+});
+saveWrong();setMode(mode);
+}
+</script>
+</body>
+</html>
