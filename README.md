@@ -6,11 +6,11 @@ Gyakorlóoldal az ELTE *A számításelmélet alapjai II.* vizsga 1. feladatáho
 
 ## Mit tud
 
-- **207 állítás** 11 témában: nulladrendű és elsőrendű logika, aszimptotika, Turing-gépek, számosság, eldönthetőség, Chomsky-hierarchia és LKA, P/NP, NP-teljes problémák, coNP, tárbonyolultság és PSPACE.
+- **211 állítás** 11 témában: nulladrendű és elsőrendű logika, aszimptotika, Turing-gépek, számosság, eldönthetőség, Chomsky-hierarchia és LKA, P/NP, NP-teljes problémák, coNP, tárbonyolultság és PSPACE.
 - Minden állításhoz **magyarázat** és az előadás sorszáma tartozik.
 - **Vizsga-szimuláció:** 20 véletlen állítás a papíros lap mintájára (igaz/hamis jelölőnégyzetek), beadás után pontszámmal és magyarázatokkal.
 - **Gyakorlás:** egyesével, azonnali visszajelzéssel. Billentyűk: `I` = igaz, `H` = hamis, `Enter` = következő.
-- **Mintavizsga:** a mintavizsga 20 állítása.
+- **Korábbi vizsgák:** a 4 korábbi vizsgalap igaz/hamis feladata eredeti sorrendben (20 + 15 + 15 + 20 kérdés), vagy véletlen 20 a korábbi vizsgakérdések közül. Gyakorlásnál és vizsga-szimulációnál a ★ szűrővel csak ezek kérhetők. A [razak1989-féle kérdésbank](https://razak1989.github.io/Szamelm2/) összes kérdése benne van; ahol a bank válasza szerintem hibás, a magyarázat jelzi.
 - **Hibáim:** a rosszul megválaszolt állítások újragyakorlása (a böngésző `localStorage`-ában tárolva).
 - Témaszűrő, mobilbarát elrendezés, világos/sötét téma.
 

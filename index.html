@@ -83,11 +83,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <div class="wrap">
 <h1>Igaz vagy hamis?</h1>
-<p class="sub">A számításelmélet alapjai II. – gyakorló az 1. vizsgafeladathoz. Az állítások az előadásdiák és a mintavizsgák alapján készültek, mindegyikhez van magyarázat és diasor-hivatkozás.</p>
+<p class="sub">A számításelmélet alapjai II. – gyakorló az 1. vizsgafeladathoz. Az állítások az előadásdiák és a korábbi vizsgalapok alapján készültek (★ = korábbi vizsgán szerepelt), mindegyikhez van magyarázat és diasor-hivatkozás.</p>
 <div class="modes" role="group" aria-label="Mód">
 <button class="mode" data-m="exam">Vizsga-szimuláció<span class="n">20 kérdés</span></button>
 <button class="mode" data-m="practice">Gyakorlás<span class="n">egyesével</span></button>
-<button class="mode" data-m="minta">Mintavizsga<span class="n">p.1</span></button>
+<button class="mode" data-m="minta">Korábbi vizsgák<span class="n" id="bn">4 lap</span></button>
 <button class="mode" data-m="wrong">Hibáim<span class="n" id="wn">0</span></button>
 </div>
 <div class="chips" id="chips" role="group" aria-label="Témák"></div>
@@ -150,7 +150,7 @@ const Q=[
 ["tg","A Turing-gép definíciójában Σ ⊆ Γ és ⊔ ∈ Σ.",0,"⊔ ∈ Γ∖Σ: az üres jel nem bemenő jel.",3],
 ["tg","A Church–Turing-tézis egy bizonyított tétel.",0,"Nem tétel, nem bizonyítható: az algoritmus intuitív fogalmát használja.",3],
 ["tg","Egy egyszalagos TG konfigurációja uqv alakú, ahol q ∈ Q, u, v ∈ Γ* és v ≠ ε.",1,"Definíció szerint (a fej v első betűjén áll).",3],
-["tg","Ha az M = (Q,{0,1},{0,1,⊔,x},δ,q₀,qᵢ,qₙ) DTG az 1101 inputon elérte a 01qᵢ⊔x01 konfigurációt, akkor 1101 ∈ L(M).",1,"qᵢ állapotú konfiguráció elfogadó konfiguráció.",3],
+["tg","Ha az M = (Q,{0,1},{0,1,⊔,x},δ,q₀,qᵢ,qₙ) DTG az 1101 inputon elérte a 01qᵢ⊔x01 konfigurációt, akkor 1101 ∈ L(M).",1,"qᵢ az elfogadó állapot, így ez elfogadó konfiguráció: q₀1101 ⊢* 01qᵢ⊔x01, tehát 1101 ∈ L(M). A mintán és a razak1989-féle kérdésbankban hamis van jelölve, szerintem tévesen.",3],
 ["tg","Determinisztikus TG-nek egy inputra lehet elfogadó és elutasító számítása is.",0,"DTG-nek egy inputra egyetlen számítása van.",4],
 ["tg","Legyen M = ⟨Q,Σ,Γ,δ,q₀,qᵢ,qₙ⟩ NTG. Ekkor bármely q ∈ Q∖{qᵢ,qₙ}, a ∈ Γ esetén |δ(q,a)| ≥ 1.",0,"NTG-nél δ(q,a) lehet üres halmaz is (a számítás elakad).",4,1],
 ["tg","Egy NTG pontosan akkor fogad el egy u szót, ha u minden lehetséges számítása elfogadó konfigurációban végződik.",0,"Elég egyetlen elfogadó számítás.",4],
@@ -251,7 +251,7 @@ const Q=[
 ["pr","Az n csúcsú teljes gráf (Kₙ) (n−1)-színezhető.",0,"Bármely két csúcs szomszédos, n szín kell.",9],
 ["pr","Egy 5 csúcsú kör 3-színezhető, de nem 2-színezhető.",1,"Páratlan kör nem páros gráf.",9],
 ["pr","Ha a 10 csúcsú G egyszerű gráfban van 6 méretű klikk, akkor G minden lefogó ponthalmaza legalább 5 elemű.",1,"A lefogó komplementere független; egy klikkből legfeljebb 1 csúcs lehet független halmazban.",9,1],
-["pr","Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű.",0,"Csak az következik, hogy van ≤ 4 elemű lefogó. Ellenpélda: 10 csúcsú élmentes gráf, ott ∅ is lefogó.",9],
+["pr","Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű.",0,"Csak az következik, hogy van ≤ 4 elemű lefogó. Ellenpélda: 10 csúcsú élmentes gráf, ott ∅ is lefogó (vagy egy 9 levelű csillag: a középpont egymaga lefogó). A mintán és a razak1989-féle kérdésbankban is igaz van jelölve, szerintem tévesen.",9],
 ["pr","Ha a 10 csúcsú G gráfban van 6 méretű független ponthalmaz, akkor van legfeljebb 4 elemű lefogó ponthalmaza.",1,"A független halmaz komplementere lefogó.",9],
 ["pr","Ha G-nek van k méretű lefogó ponthalmaza, akkor minden k ≤ k′ ≤ |V(G)|-re van k′ méretű is.",1,"Lefogó halmazhoz csúcsot adva lefogó marad.",9],
 ["pr","S ⊆ V(G) független ponthalmaz ⇔ V(G)∖S lefogó ponthalmaz.",1,"Ez adja a Független ≤ₚ Lefogó visszavezetést.",9],
@@ -286,7 +286,7 @@ const Q=[
 ["ta","A számító offline TG utolsó szalagja csak írható.",1,"Ez a kimeneti szalag.",11],
 ["ta","Minden szófüggvényt kiszámító offline TG-nek legfeljebb 3 szalagja van.",0,"A munkaszalagok száma tetszőleges.",11],
 ["ta","Az offline TG többlet tárigényébe beleszámítanak a bemeneti szalag cellái.",0,"Csak azok a cellák, amelyeken valamelyik munkaszalag feje járt.",11],
-["ta","Minden f : ℕ → ℝ₀⁺ függvényre SPACE(f(n)) ⊆ TIME(f(n)).",0,"Tárral exponenciálisan sok lépés is járhat (pl. L ⊆ P, de log n idő kevés).",11,1],
+["ta","Minden f : ℕ → ℝ₀⁺ függvényre SPACE(f(n)) ⊆ TIME(f(n)).",0,"Tárral exponenciálisan sok lépés is járhat: pl. SPACE(log n)-ben vannak olyan nyelvek, amelyekhez a teljes inputot végig kell olvasni, erre log n idő nem elég. Ismert: SPACE(f) ⊆ TIME(2^O(f)). A mintán is hamis van jelölve, a razak1989-féle kérdésbankban tévesen igaz szerepel.",11,1],
 ["ta","NP ⊆ PSPACE",1,"Időkorlát egyben tárkorlát is.",11],
 ["ta","Ha f(n) ≥ log n, akkor NSPACE(f(n)) ⊆ SPACE(f²(n)).",1,"Savitch-tétel.",11],
 ["ta","PSPACE = NPSPACE",1,"Savitch-tétel következménye.",11],
@@ -306,11 +306,24 @@ const Q=[
 ["ta","A Földrajzi játék PSPACE-teljes.",1,"QSAT (alternáló, KNF magú) ≤ₚ Földrajzi játék.",12],
 ["ta","Az 1-típusú szóprobléma PSPACE-teljes.",1,"Bizonyítás nélkül kimondva.",12],
 ["ta","Egy teljesen kvantifikált Boole-formula igazságértéke függ a változókiértékeléstől.",0,"Zárt, minden változó kötött.",12],
-["ta","A Helyben elfogadás probléma PSPACE-teljes.",1,"Tétel a 12. előadásról.",12]
+["ta","A Helyben elfogadás probléma PSPACE-teljes.",1,"Tétel a 12. előadásról.",12],
+["as","Tegyük fel, hogy valamely f, g : ℕ → ℝ₀⁺ függvényekre lim f(n)/g(n) = 7/4. Ekkor f(n) = Ω(g(n)).",1,"Pozitív konstans határérték ⇒ f = Θ(g), tehát Ω is. (4. lap, elővizsga.)",2],
+["l1","Legyen p egy 2 aritású predikátumszimbólum, x és y individuumváltozók. Ekkor p(x, y, x) elsőrendű formula.",0,"Az aritás 2, itt 3 argumentum szerepel. (A kérdésbankban így szerepel; a mintán eredetileg p(x, p(y, x)) volt, az is hamis.)",2],
+["ch","Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggetlen.",0,"Az LKA-val felismerhető nyelvek az 1-típusúak (környezetfüggők), és 𝓛₂ ⊊ 𝓛₁: pl. {aⁿbⁿcⁿ} LKA-val eldönthető, de nem környezetfüggetlen. (A vizsgán „környezetfüggő” szerepelt, az igaz; a kérdésbankban elírással ez a változat van, tévesen igaz válasszal.)",7],
+["co","Tudjuk, hogy NP = coNP.",0,"Nyitott kérdés, sejtés: NP ≠ coNP. (A vizsgán coNP = NP̄ szerepelt, az is hamis.)",10]
 ];
 const DATA=Q.map((q,i)=>({id:i,t:q[0],s:q[1],a:!!q[2],w:q[3],ea:q[4],m:!!q[5]}));
-const MINTA=["A (¬x ∧ y)","p(x, p(y, x))","10·log₂ n","|δ(q,a)| ≥ 1","Minden nemdeterminisztikus Turing-géphez","hatványhalmaza kontinuum","felismerhető veremautomatával","generálható 0-típusú","qqpqp","Ha L ∈ RE és L ≤ L′","Ha L NP-teljes, akkor minden NP-beli","7-színezhető","6 méretű klikk","IHK nyelvet polinom","Részgráfizomorfizmus nyelv eldönthetetlen","A TSP nyelv","léteznek NP-köztes","Ha L̄ NP-teljes","SPACE(f(n)) ⊆ TIME","nem írhatják át"];
-const mintaSet=MINTA.map(k=>DATA.find(d=>d.s.includes(k))).filter(Boolean);
+const LAPOK={
+1:["A (¬x ∧ y)","p(x, p(y, x))","10·log₂ n","|δ(q,a)| ≥ 1","Minden nemdeterminisztikus Turing-géphez","hatványhalmaza kontinuum","felismerhető veremautomatával","generálható 0-típusú","qqpqp","Ha L ∈ RE és L ≤ L′","Ha L NP-teljes, akkor minden NP-beli","7-színezhető","6 méretű klikk","IHK nyelvet polinom","Részgráfizomorfizmus nyelv eldönthetetlen","A TSP nyelv","léteznek NP-köztes","Ha L̄ NP-teljes","SPACE(f(n)) ⊆ TIME","nem írhatják át"],
+2:["x → y → z ∼₀ (x → y) → z","∀x f(x, y) elsőrendű","lim f(n)/g(n) = 2/3","nem termináló és elfogadó","valódi részhalmaza a B","RE ⊆ R","Ha L ∉ R és L ≤ L′","eldönthető nyelv környezetfüggő","6 méretű független ponthalmaz, akkor G minden","Ha tudunk Részletösszeg","Minden NP-teljes nyelv eldönthető","Tudjuk, hogy P ⊆ NP.","Gráfizomorfizmus nyelv NP-teljes","coNP = NP̄","nem írhatják át"],
+3:["Chomsky-normálformájú","Kuroda","F ∪ {φ} kielégíthető","A ∀x∃y P(x, y) → Q(x) elsőrendű formula zárt","01qᵢ⊔x01","Minden Turing-felismerhető nyelv","minden lehetséges számítása elfogadó","O(f²(n)) időkorlátos DTG","RE zárt a komplementer","Ha L₁ ≤ L₂ és L₂ ∈ R","φ ∼₀ ψ.","TIME(f(n)) ⊆ NTIME(f(n)).","2Színezés probléma NP-teljes","Részletösszeg probléma polinom időben visszavezethető","legfeljebb 3 szalagja"],
+4:["5n² + 3n + 7","lim f(n)/g(n) = 7/4","valódi részhalmaza a B","∀x f(x, y) elsőrendű","x → y → z ∼₀ (x → y) → z","van nem termináló számítása, akkor u ∉","RE ⊆ R","Ha L ∉ R és L ≤ L′","Lₕ komplementere","eldönthető nyelv környezetfüggő","Minden NP-teljes nyelv eldönthető","6 méretű független ponthalmaz, akkor G minden","4-színezhető, akkor 3-színezhető","Ha tudunk Részletösszeg","Tudjuk, hogy P ⊆ NP.","Gráfizomorfizmus nyelv NP-teljes","PRÍMEK ∈ coNP","coNP = NP̄","nem írhatják át","NSPACE(f(n)) ⊆ SPACE(f²(n))"]};
+const LAPNEV={1:"1. lap",2:"2. lap",3:"3. lap",4:"4. lap (elővizsga)"};
+const findKey=k=>DATA.find(d=>d.s===k)||DATA.find(d=>d.s.includes(k));
+const SHEET={};for(const n in LAPOK){SHEET[n]=LAPOK[n].map(k=>{const d=findKey(k);if(!d)console.error("nincs:",k);else{(d.lap=d.lap||[]).push(n)}return d}).filter(Boolean)}
+const BANKX=["p(x, y, x)","környezetfüggetlen.","Tudjuk, hogy NP = coNP."];BANKX.forEach(k=>{const d=findKey(k);if(d)d.bx=1});
+const past=d=>!!(d.lap||d.bx);
+const BANKN=DATA.filter(past).length;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let wrong=new Set(store.get("szelm2-wrong",[]));
@@ -320,11 +333,14 @@ let exam=null, prac=null;
 const app=document.getElementById("app"),tape=document.getElementById("tape");
 const saveWrong=()=>{store.set("szelm2-wrong",[...wrong]);document.getElementById("wn").textContent=wrong.size};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const pool=()=>DATA.filter(d=>topics.has(d.t));
+let onlyPast=store.get("szelm2-past",false);let lap=store.get("szelm2-lap","1");
+const pool=()=>DATA.filter(d=>topics.has(d.t)&&(!onlyPast||past(d)));
 function drawChips(){
   const c=document.getElementById("chips");
   c.innerHTML=`<button class="chip" data-all="1" aria-pressed="${topics.size===Object.keys(T).length}">Mind</button>`+Object.entries(T).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join("");
-  c.style.display=(mode==="minta"||mode==="wrong")?"none":"flex";
+  if(mode==="minta"){c.innerHTML=Object.keys(LAPOK).map(n=>`<button class="chip" data-lap="${n}" aria-pressed="${lap===n}">${LAPNEV[n]} · ${SHEET[n].length}</button>`).join("")+`<button class="chip" data-lap="r" aria-pressed="${lap==="r"}">Véletlen 20 a bankból</button>`}
+  else c.innerHTML+=`<button class="chip" data-past="1" aria-pressed="${onlyPast}">★ Csak korábbi vizsgakérdések (${BANKN})</button>`;
+  c.style.display=mode==="wrong"?"none":"flex";
 }
 function drawTape(list,cur,state){
   tape.innerHTML=list.map((d,i)=>{const st=state(i);return `<div class="cell ${st}${i===cur?" head":""}">${i+1}</div>`}).join("")+`<div class="end">⊔</div>`;
@@ -338,7 +354,7 @@ function setMode(m){
 }
 // ---- vizsga mód
 function newExam(minta){
-  const p=minta?mintaSet:shuffle(pool()).slice(0,20);
+  const p=minta?(lap==="r"?shuffle(DATA.filter(past)).slice(0,20):SHEET[lap]):shuffle(pool()).slice(0,20);
   exam={list:p,ans:p.map(()=>null),done:false,minta};drawExam();
 }
 function drawExam(){
@@ -350,14 +366,14 @@ function drawExam(){
   drawTape(e.list,cur,i=>e.done?(e.ans[i]===e.list[i].a?"ok":"bad"):(e.ans[i]!==null?"on":""));
   let head=e.done?`<div class="result"><div class="score">${good}<span style="font-size:.45em;color:var(--mute)"> / ${e.list.length}</span></div><p>${good>=17?"Ez az 1. feladat szinte hibátlan.":good>=13?"Jó alap – nézd át a pirosakat, ott vannak a csapdák.":"Érdemes témánként gyakorolni, a hibáid elmentődtek a Hibáim közé."} A teljes vizsga 60 pontos; ez a rész 20 pontot ér.</p></div>`:"";
   app.innerHTML=`<section class="sheet">
-  <div class="sheethead"><b>${e.minta?"Mintavizsga – 1. feladat":"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba."}</b><span class="stats">${e.done?"":`<span><b>${answered}</b> / ${e.list.length} kitöltve</span>`}<span>maximum ${e.list.length}×1 pont</span></span></div>
+  <div class="sheethead"><b>${e.minta?(lap==="r"?"Korábbi vizsgák – véletlen 20":"Korábbi vizsga, "+LAPNEV[lap]+" – 1. feladat"):"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba."}</b><span class="stats">${e.done?"":`<span><b>${answered}</b> / ${e.list.length} kitöltve</span>`}<span>maximum ${e.list.length}×1 pont</span></span></div>
   ${head}
   <div class="cols"><span>igaz</span><span>hamis</span><span></span></div>
   ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad skip":a===d.a?"ok":"bad"):"";
     return `<div class="q ${cls}" data-i="${i}">
     <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
     <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
-    <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea</span></div>
+    <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea${past(d)&&!e.minta?" · ★":""}</span></div>
     ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}
     </div>`}).join("")}
   <div class="bar">${e.done?`<button class="btn" id="again">Új lap</button>`:`<button class="btn" id="submit">Beadom</button><button class="btn ghost" id="again">Új lap</button>`}</div>
@@ -391,7 +407,7 @@ function drawPractice(){
   drawTape(vis.concat([null]),vis.length,k=>vis[k]===undefined||vis[k]===null?"on":vis[k]?"ok":"bad");
   const g=p.got;const right=g!==null&&g===d.a;
   app.innerHTML=`<section class="sheet card">
-  <div class="sheethead"><span class="tag" style="margin:0">${esc(T[d.t])} · ${d.ea}. előadás${d.m?" · mintavizsgában is":""}</span>
+  <div class="sheethead"><span class="tag" style="margin:0">${esc(T[d.t])} · ${d.ea}. előadás${d.lap?" · ★ korábbi vizsga: "+d.lap.map(n=>n+". lap").join(", "):d.bx?" · ★ kérdésbank-változat":""}</span>
   <span class="stats"><span><b>${p.ok}</b>/${p.n} helyes</span><span>sorozat: <b>${p.streak}</b></span><span>${mode==="wrong"?`<b>${p.order.length}</b> mentett hiba`:`${p.i+1}/${p.order.length}`}</span></span></div>
   <p class="stmt">${esc(d.s)}</p>
   <div class="ans">
@@ -422,6 +438,8 @@ document.addEventListener("keydown",ev=>{
 document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest(".mode");if(b)setMode(b.dataset.m)});
 document.getElementById("chips").addEventListener("click",ev=>{
   const b=ev.target.closest(".chip");if(!b)return;
+  if(b.dataset.lap){lap=b.dataset.lap;store.set("szelm2-lap",lap);setMode(mode);return}
+  if(b.dataset.past){onlyPast=!onlyPast;store.set("szelm2-past",onlyPast);setMode(mode);return}
   if(b.dataset.all){topics=topics.size===Object.keys(T).length?new Set():new Set(Object.keys(T))}
   else{topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t)}
   store.set("szelm2-topics",[...topics]);setMode(mode);
