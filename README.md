@@ -14,7 +14,8 @@ Gyakorlóoldal az ELTE *A számításelmélet alapjai II.* vizsga 1. feladatáho
 - **Hibáim:** a rosszul megválaszolt állítások újragyakorlása (a böngésző `localStorage`-ában tárolva).
 - **Kapcsolódó elmélet:** minden állítás mellett egy jegyzetlap a hozzá tartozó definíciókkal és tételekkel (41 elméleti kártya, előadás-hivatkozással). Gyakorlásnál a válasz után nyílik ki, vizsga-szimulációnál beadás után (vagy kérésre, `E`).
 - **Turing-szalag haladásjelző:** a kérdések a szalag cellái, a fej (qₖ) az aktuális kérdésen áll, a cellákba I/H kerül; a szalagon a kérdések közt lehet lépkedni.
-- Témaszűrő, eredmény témakörönként, mobilon alulról felhúzható elméletpanel, világos/sötét téma.
+- **Telefonra optimalizálva:** vizsgán egyesével lapozós kártyanézet (húzással is), alsó válaszsáv nagy Igaz/Hamis gombokkal, alulról felcsúszó elméletpanel, mindig elérhető „Beadom” a szalag mellett; asztalin bármikor váltható lap- és kártyanézet.
+- Témaszűrő, eredmény témakörönként, világos/sötét téma.
 
 ## Felépítés
 

@@ -123,25 +123,83 @@ h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0;font-weight:800;le
 .gate{display:grid;gap:10px;justify-items:start;color:var(--mute);font-size:14.5px}
 .gate ul{margin:0;padding-left:18px;color:var(--ink)}
 .foot{color:var(--mute);font-size:13px;padding:0 0 30px}
+.tstate{display:flex;align-items:center;gap:8px}
+.tsub{min-height:36px;padding:4px 12px;border-radius:9px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:700 13px "Schibsted Grotesk",system-ui,sans-serif;touch-action:manipulation}
+.vt{min-height:36px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font-size:13px;white-space:nowrap}
+.shr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.big.chosen{background:var(--penbg);border-color:var(--pen);color:var(--pen)}
+.big.keyb{box-shadow:0 0 0 3px var(--ok) inset}
+.hint{color:var(--mute);font-size:13px;margin:12px 0 0}
+.qn{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.ecard.ok{box-shadow:inset 4px 0 0 var(--ok),var(--shadow)}.ecard.bad{box-shadow:inset 4px 0 0 var(--bad),var(--shadow)}
+.rsheet{margin-bottom:14px}.rsheet .result{border:0;margin:0;padding:0}
+.tbw{grid-column:1/-1}.tbw summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:6px}
+.rbar{grid-column:1/-1;margin-top:4px}
+.thx,.dock,.scrim,.mode .sm{display:none}
+button{touch-action:manipulation}
 @media(max-width:980px){
- .grid{grid-template-columns:minmax(0,1fr);padding-bottom:120px}
- .theory{position:fixed;top:auto;left:8px;right:8px;bottom:8px;max-height:62vh;z-index:40;transition:transform .25s ease}
- .theory.closed{transform:translateY(calc(100% - 52px))}
- .th{cursor:pointer;min-height:52px}
- .th::after{content:"▴";color:var(--mute)}.theory:not(.closed) .th::after{content:"▾"}
+ .grid{grid-template-columns:minmax(0,1fr);padding-bottom:24px}
+ body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .theory{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:82vh;z-index:60;border-radius:18px 18px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility .25s;padding-bottom:env(safe-area-inset-bottom)}
+ body.sheet-open .theory{transform:none;visibility:visible}
+ .th{position:relative;padding-top:20px}
+ .th::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--noteline)}
+ .th span{margin-left:auto}
+ .thx{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--noteline);background:transparent;font-size:16px;flex:none}
+ .tbody{font-size:15px}
+ .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.sheet-open .scrim{opacity:1;pointer-events:auto}
+ body.sheet-open{overflow:hidden}
+ .dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom))}
+ .dock:empty{display:none}
+ .dkin{display:flex;gap:8px;max-width:760px;margin:0 auto}
+ .dk{min-height:56px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700;font-size:17px;flex:1;display:grid;place-items:center;padding:0 8px}
+ .dnav{flex:0 0 48px;font-size:26px;border-color:var(--line);font-weight:500}
+ .dnav:disabled{opacity:.35}
+ .dth{flex:0 0 auto;padding:0 14px;font-size:15px;border-color:var(--noteline);background:var(--note);position:relative}
+ .dth.hot::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--pen)}
+ .dmain{background:var(--ink);color:var(--paper)}
+ .dans.sel{background:var(--penbg);border-color:var(--pen);color:var(--pen)}
+ .dres{border-style:dashed;font-size:15px}.dres.ok{color:var(--ok);border-color:var(--ok);background:var(--okbg)}.dres.bad{color:var(--bad);border-color:var(--bad);background:var(--badbg)}
+ .card .ans,.card .cbar{display:none}
+ .foot{display:none}
 }
-@media(max-width:600px){
- .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
- .kpi{display:none}
- .q{grid-template-columns:44px 44px minmax(0,1fr);padding:10px 4px}
- .why{grid-column:1/-1}
+@media(max-width:700px){
+ header.top{padding:14px 0 10px}
+ h1{font-size:25px}
+ .sub,.kpi{display:none}
+ .modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:12px}
+ .mode{min-height:42px;font-size:14px;padding:4px 2px}
+ .mode small,.mode .lg{display:none}.mode .sm{display:inline}
+ .mode .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--badbg);color:var(--bad);font-size:11px;font-weight:700}
+ .mode .badge:empty{display:none}
+ .filters{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+ .filters>*{flex:none}
+ .ecard .sh{flex-wrap:nowrap}.ecard .sh .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ecard{min-height:calc(100svh - 330px);display:flex;flex-direction:column}.ecard .stmt{flex:1}
+ .filters::-webkit-scrollbar{display:none}
+ .filters .chip,.filters summary{flex:none;white-space:nowrap;min-height:38px}
+ .filters .count{white-space:nowrap;margin-left:4px}
+ .filters details[open] .pop{position:fixed;top:112px;left:8px;right:8px;width:auto;max-height:60vh;overflow:auto;z-index:70}
+ .tapebar{margin-top:10px}
+ .tapein{gap:6px;padding:2px 0 6px}
+ .tape{padding-top:26px}
+ .cell,.tend{width:38px;height:38px;font-size:16px}
+ .cell.head::before{font-size:10px;padding:3px 5px}
+ .tnav{display:none}
+ .tsn{font-size:12px}
+ .grid{padding-top:12px}
+ .sheet{padding:14px;border-radius:14px}
+ .card .stmt{font-size:20px;margin:8px 0 6px}
+ .q{padding:10px 2px}.why{grid-column:1/-1}
  .cols span:last-child{display:none}
  .tb div{grid-template-columns:7.5em minmax(0,1fr) 2.6em}
- .result{grid-template-columns:1fr}
- .tnav{display:none}
+ .result{grid-template-columns:1fr;gap:10px}
+ .score{font-size:44px}
+ .sh b{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.fb,.why,.tc{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
-@media(prefers-reduced-motion:reduce){.theory{transition:none}}
+@media(prefers-reduced-motion:reduce){.theory,.scrim{transition:none}}
 </style>
 </head>
 <body>
@@ -154,10 +212,10 @@ h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0;font-weight:800;le
  <div class="kpi" aria-label="Összesítés"><div><b id="k-all">0</b><span>állítás</span></div><div><b id="k-past">0</b><span>★ korábbi</span></div><div><b id="k-wrong">0</b><span>mentett hiba</span></div></div>
 </header>
 <nav class="modes" role="group" aria-label="Mód">
- <button class="mode" data-m="exam">Vizsga-szimuláció<small>20 állítás, beadással</small></button>
- <button class="mode" data-m="practice">Gyakorlás<small>egyesével, azonnal</small></button>
- <button class="mode" data-m="minta">Korábbi vizsgák<small>4 eredeti lap</small></button>
- <button class="mode" data-m="wrong">Hibáim<small id="wn">0 mentett</small></button>
+ <button class="mode" data-m="exam"><span class="lg">Vizsga-szimuláció</span><span class="sm">Vizsga</span><small>20 állítás, beadással</small></button>
+ <button class="mode" data-m="practice"><span class="lg">Gyakorlás</span><span class="sm">Gyakorlás</span><small>egyesével, azonnal</small></button>
+ <button class="mode" data-m="minta"><span class="lg">Korábbi vizsgák</span><span class="sm">Korábbi</span><small>4 eredeti lap</small></button>
+ <button class="mode" data-m="wrong"><span class="lg">Hibáim</span><span class="sm">Hibák<b class="badge" id="wb"></b></span><small id="wn">0 mentett</small></button>
 </nav>
 <div class="filters" id="filters"></div>
 </div>
@@ -170,10 +228,12 @@ h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0;font-weight:800;le
 <div class="wrap">
 <div class="grid">
  <main id="app"></main>
- <aside class="theory closed" id="theory" aria-live="polite"></aside>
+ <aside class="theory" id="theory" aria-live="polite"></aside>
 </div>
 <p class="foot">Gyakorlás: <b>I</b> igaz · <b>H</b> hamis · <b>Enter</b> következő · <b>E</b> elmélet. Vizsgalap: <b>↑/↓</b> vagy a szalag a kérdések közt, <b>I/H</b> jelöl. A hibákat a böngésződ jegyzi meg. „ea” = előadás.</p>
 </div>
+<div class="scrim" id="scrim"></div>
+<nav class="dock" id="dock" aria-label="Válasz"></nav>
 <script>
 {
 const T={l0:"Nulladrendű logika",l1:"Elsőrendű logika",as:"Aszimptotika",tg:"Turing-gépek",sz:"Számosság",el:"Eldönthetőség",ch:"Chomsky, LKA",np:"P, NP",pr:"NP-teljes problémák",co:"coNP, köztes",ta:"Tár, PSPACE"};
@@ -472,13 +532,13 @@ let wrong=new Set(store.get("szelm2-wrong",[]));
 let topics=new Set(store.get("szelm2-topics",Object.keys(T)));
 let onlyPast=store.get("szelm2-past",false),lap=store.get("szelm2-lap","1");
 let mode=store.get("szelm2-mode","exam");
-let exam=null,prac=null,thOpen=false,thMobileOpen=false;
+let exam=null,prac=null,thOpen=false;
 const $=id=>document.getElementById(id);
 const app=$("app"),tape=$("tape"),thEl=$("theory"),filt=$("filters");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pool=()=>DATA.filter(d=>topics.has(d.t)&&(!onlyPast||past(d)));
 const isExam=()=>mode==="exam"||mode==="minta";
-function saveWrong(){store.set("szelm2-wrong",[...wrong]);$("wn").textContent=wrong.size+" mentett";$("k-wrong").textContent=wrong.size}
+function saveWrong(){store.set("szelm2-wrong",[...wrong]);$("wn").textContent=wrong.size+" mentett";$("k-wrong").textContent=wrong.size;$("wb").textContent=wrong.size||""}
 $("k-all").textContent=DATA.length;$("k-past").textContent=BANKN;
 // ---- szűrők
 function drawFilters(){
@@ -499,10 +559,21 @@ filt.addEventListener("click",ev=>{
   else if(b.dataset.t)topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t);
   store.set("szelm2-topics",[...topics]);start(true);
 });
+// ---- elrendezés
+const mqDock=matchMedia("(max-width:980px)"),mqSmall=matchMedia("(max-width:700px)");
+let view=store.get("szelm2-view",null),sheetOpen=false;
+const examView=()=>view||(mqSmall.matches?"card":"list");
+const dock=$("dock"),scrim=$("scrim");
+function setSheet(o){sheetOpen=o&&mqDock.matches;document.body.classList.toggle("sheet-open",sheetOpen);if(sheetOpen)thEl.querySelector(".tbody")?.scrollTo(0,0)}
+scrim.onclick=()=>setSheet(false);
+const onResize=()=>{setSheet(false);isExam()&&exam?drawExam():prac&&drawPractice()};
+mqDock.addEventListener?.("change",onResize);mqSmall.addEventListener?.("change",onResize);
 // ---- szalag
 function drawTape(cells,cur,stateTxt){
   tape.innerHTML=cells.map((c,i)=>`<button class="cell ${c.cls}${i===cur?" head":""}" data-i="${i}" data-q="q${c.n}" aria-label="${c.n}. kérdés" ${c.nav?"":"tabindex=-1"}>${c.sym}<i>${c.n}</i></button>`).join("")+`<span class="tend">⊔</span>`;
-  $("tstate").textContent=stateTxt||"";
+  const st=$("tstate");
+  if(isExam()&&exam&&!exam.done&&exam.list.length)st.innerHTML=`<span class="tsn">${stateTxt}</span><button class="tsub" data-act="submit">Beadom</button>`;
+  else st.innerHTML=`<span class="tsn">${esc(stateTxt||"")}</span>`;
   const h=tape.querySelector(".head");if(h)h.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
   $("tprev").disabled=!isExam()||cur<=0;$("tnext").disabled=!isExam()||cur<0||cur>=cells.length-1;
 }
@@ -510,29 +581,67 @@ tape.addEventListener("click",ev=>{const c=ev.target.closest(".cell");if(c&&isEx
 $("tprev").onclick=()=>exam&&select(exam.sel-1,true);$("tnext").onclick=()=>exam&&select(exam.sel+1,true);
 // ---- elmélet panel
 function drawTheory(d,revealed,note){
-  if(!d){thEl.innerHTML=`<div class="th"><b>Elmélet</b></div><div class="tbody"><p class="gate">Itt jelenik meg a kérdéshez tartozó elmélet.</p></div>`;return}
+  if(!d){thEl.innerHTML=`<div class="th"><b>Elmélet</b><button class="thx" data-act="close" aria-label="Bezárás">✕</button></div><div class="tbody"><p class="gate">Itt jelenik meg a kérdéshez tartozó elmélet.</p></div>`;return}
   const ks=theoryOf(d);
-  const head=`<button class="th" id="thtog"><b>Kapcsolódó elmélet</b><span>q${esc(String(d._n||""))} · ${ks.length} kártya</span></button>`;
+  const head=`<div class="th"><b>Kapcsolódó elmélet</b><span>q${esc(String(d._n||""))} · ${ks.length} kártya</span><button class="thx" data-act="close" aria-label="Bezárás">✕</button></div>`;
   let body;
-  if(!revealed){
-    body=`<div class="gate">${note?`<span>${note}</span>`:""}<span>Témák:</span><ul>${ks.map(k=>`<li>${esc(TH[k].t)}</li>`).join("")}</ul><button class="btn ghost" id="threv">Mutasd az elméletet<kbd>E</kbd></button></div>`;
-  }else body=ks.map(k=>`<section class="tc"><h3>${esc(TH[k].t)}</h3>${TH[k].b}<div class="r">${esc(TH[k].r)}</div></section>`).join("");
+  if(!revealed)body=`<div class="gate">${note?`<span>${note}</span>`:""}<span>Témák:</span><ul>${ks.map(k=>`<li>${esc(TH[k].t)}</li>`).join("")}</ul><button class="btn ghost" data-act="reveal">Mutasd az elméletet<kbd>E</kbd></button></div>`;
+  else body=ks.map(k=>`<section class="tc"><h3>${esc(TH[k].t)}</h3>${TH[k].b}<div class="r">${esc(TH[k].r)}</div></section>`).join("");
   thEl.innerHTML=head+`<div class="tbody">${body}</div>`;
-  thEl.classList.toggle("closed",!thMobileOpen);
 }
-thEl.addEventListener("click",ev=>{
-  if(ev.target.closest("#threv")){thOpen=true;refreshTheory();return}
-  if(ev.target.closest("#thtog")&&matchMedia("(max-width:980px)").matches){thMobileOpen=!thMobileOpen;thEl.classList.toggle("closed",!thMobileOpen)}
-});
+function curItem(){
+  if(isExam())return exam&&exam.list.length?exam.list[exam.sel]:null;
+  return prac&&prac.order.length?prac.order[prac.i]:null;
+}
+const revealed=()=>isExam()?(exam&&(exam.done||thOpen)):(prac&&(prac.got!==null||thOpen));
 function refreshTheory(){
   if(isExam()){if(!exam||!exam.list.length)return drawTheory(null);const d=exam.list[exam.sel];d._n=exam.sel+1;
-    drawTheory(d,exam.done||thOpen,exam.done?"":"Vizsga közben az elmélet rejtve van – puskázni ér, de akkor tudd róla.")}
+    drawTheory(d,revealed(),exam.done?"":"Vizsga közben az elmélet rejtve van – puskázni ér, de akkor tudd róla.")}
   else{if(!prac||!prac.order.length)return drawTheory(null);const d=prac.order[prac.i];d._n=prac.n+(prac.got===null?1:0);
-    drawTheory(d,prac.got!==null||thOpen,"Válaszolj előbb – a válasz után magától kinyílik.")}
+    drawTheory(d,revealed(),"Válaszolj előbb – a válasz után magától kinyílik.")}
 }
+// ---- alsó dokk (telefon, tablet)
+function drawDock(){
+  const d=curItem();
+  if(!d){dock.innerHTML="";document.body.classList.remove("has-dock");return}
+  document.body.classList.add("has-dock");
+  const th=`<button class="dk dth${revealed()?" hot":""}" data-act="sheet" aria-label="Elmélet">Elmélet</button>`;
+  let h="";
+  if(isExam()){
+    const e=exam,a=e.ans[e.sel];
+    if(examView()==="card"){
+      const pv=`<button class="dk dnav" data-act="prev" ${e.sel<=0?"disabled":""} aria-label="Előző">‹</button>`,nx=`<button class="dk dnav" data-act="next" ${e.sel>=e.list.length-1?"disabled":""} aria-label="Következő">›</button>`;
+      if(!e.done)h=pv+`<button class="dk dans${a===true?" sel":""}" data-act="mark" data-v="1">Igaz</button><button class="dk dans${a===false?" sel":""}" data-act="mark" data-v="0">Hamis</button>`+nx+th;
+      else{const ok=a===d.a;h=pv+`<span class="dk dres ${ok?"ok":"bad"}">${ok?"Helyes":"Hibás"} · ${d.a?"igaz":"hamis"}</span>`+nx+th}
+    }else h=th+(e.done?`<button class="dk dmain" data-act="again">Új lap</button>`:`<button class="dk dmain" data-act="submit">Beadom · ${e.ans.filter(x=>x!==null).length}/${e.list.length}</button>`);
+  }else{
+    const p=prac;
+    h=p.got===null?`<button class="dk dans" data-act="ans" data-v="1">Igaz</button><button class="dk dans" data-act="ans" data-v="0">Hamis</button>`+th
+      :`<button class="dk dmain" data-act="nextq">Következő</button>`+th;
+  }
+  dock.innerHTML=`<div class="dkin">${h}</div>`;
+}
+// ---- központi gombkezelés
+function act(a,el){
+  switch(a){
+    case "close":setSheet(false);break;
+    case "sheet":refreshTheory();setSheet(!sheetOpen);break;
+    case "reveal":thOpen=true;refreshTheory();drawDock();break;
+    case "prev":select(exam.sel-1,true);break;
+    case "next":select(exam.sel+1,true);break;
+    case "mark":{const i=exam.sel;mark(i,el.dataset.v==="1");if(examView()==="card"&&exam.ans[i]!==null&&i<exam.list.length-1)setTimeout(()=>select(i+1,true),180);break}
+    case "submit":submit();break;
+    case "again":newExam();window.scrollTo({top:0});break;
+    case "towrong":setMode("wrong");break;
+    case "view":view=examView()==="card"?"list":"card";store.set("szelm2-view",view);drawExam();break;
+    case "ans":answer(el.dataset.v==="1");break;
+    case "nextq":nextQ();break;
+  }
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(b&&!b.disabled)act(b.dataset.act,b)});
 // ---- mód
 function setMode(m){mode=m;store.set("szelm2-mode",m);document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));start()}
-function start(keepOpen){thMobileOpen=false;drawFilters();if(keepOpen){const d=$("tdet");if(d)d.open=true}thOpen=false;isExam()?newExam():newPractice()}
+function start(keepOpen){setSheet(false);drawFilters();if(keepOpen){const d=$("tdet");if(d)d.open=true}thOpen=false;isExam()?newExam():newPractice()}
 document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest(".mode");if(b)setMode(b.dataset.m)});
 // ---- vizsgalap
 function newExam(){
@@ -543,57 +652,73 @@ function examTape(){
   const e=exam;drawTape(e.list.map((d,i)=>{const a=e.ans[i];return{n:i+1,nav:1,sym:a===null?"⊔":a?"I":"H",cls:e.done?(a===d.a?"ok":"bad"):(a!==null?"on":"")}}),e.sel,
    e.done?`qᵢ · ${e.list.filter((d,i)=>e.ans[i]===d.a).length}/${e.list.length}`:`${e.ans.filter(a=>a!==null).length}/${e.list.length}`);
 }
+function resultHTML(){
+  const e=exam,good=e.list.filter((d,i)=>e.ans[i]===d.a).length,by={};
+  e.list.forEach((d,i)=>{const o=by[d.t]||(by[d.t]={n:0,g:0});o.n++;if(e.ans[i]===d.a)o.g++});
+  return `<div class="result"><div class="score">${good}<small> / ${e.list.length}</small></div><div><b>${good>=e.list.length*.85?"Szinte hibátlan.":good>=e.list.length*.65?"Jó alap – a pirosakban vannak a csapdák.":"Érdemes témánként gyakorolni."}</b><p>Válassz egy kérdést a szalagon: megjelenik a magyarázat és az elmélet. A hibák a Hibáim közé kerültek.</p></div>
+  <details class="tbw" ${mqSmall.matches?"":"open"}><summary>Eredmény témakörönként</summary><div class="tb">${Object.entries(by).map(([k,o])=>`<div><span>${esc(T[k])}</span><span class="tr"><i style="width:${o.g/o.n*100}%"></i></span><span class="n">${o.g}/${o.n}</span></div>`).join("")}</div></details>
+  <div class="bar rbar"><button class="btn" data-act="again">Új lap</button>${e.list.some((d,i)=>e.ans[i]!==d.a)?`<button class="btn ghost" data-act="towrong">Hibák gyakorlása</button>`:""}</div></div>`;
+}
 function drawExam(){
   const e=exam;
-  if(!e.list.length){app.innerHTML=`<div class="panel empty">Nincs a szűrőnek megfelelő állítás – válassz legalább egy témát.</div>`;tape.innerHTML="";drawTheory(null);return}
-  const good=e.list.filter((d,i)=>e.ans[i]===d.a).length;
-  let res="";
-  if(e.done){
-    const by={};e.list.forEach((d,i)=>{const o=by[d.t]||(by[d.t]={n:0,g:0});o.n++;if(e.ans[i]===d.a)o.g++});
-    res=`<div class="result"><div class="score">${good}<small> / ${e.list.length}</small></div><div><b>${good>=e.list.length*.85?"Szinte hibátlan.":good>=e.list.length*.65?"Jó alap – a pirosakban vannak a csapdák.":"Érdemes témánként gyakorolni."}</b><p>Kattints egy kérdésre (vagy a szalag egy cellájára), és megjelenik a hozzá tartozó elmélet. A hibák a Hibáim közé kerültek.</p></div>
-    <div class="tb" style="grid-column:1/-1">${Object.entries(by).map(([k,o])=>`<div><span>${esc(T[k])}</span><span class="tr"><i style="width:${o.g/o.n*100}%"></i></span><span class="n">${o.g}/${o.n}</span></div>`).join("")}</div></div>`;
+  if(!e.list.length){app.innerHTML=`<div class="panel empty">Nincs a szűrőnek megfelelő állítás – válassz legalább egy témát.</div>`;tape.innerHTML="";$("tstate").innerHTML="";drawTheory(null);drawDock();return}
+  const title=mode==="minta"?(lap==="r"?"Korábbi vizsgák – véletlen 20":"Korábbi vizsga, "+LAPNEV[lap]):"Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba.";
+  const vt=`<button class="vt" data-act="view">${examView()==="card"?"Lap nézet":"Egyesével"}</button>`;
+  const meta=`<span class="meta">${e.done?"beadva":`<span id="cnt">${e.ans.filter(a=>a!==null).length}</span>/${e.list.length} kitöltve`} · max. ${e.list.length} pont</span>`;
+  if(examView()==="card"){
+    const i=e.sel,d=e.list[i],a=e.ans[i],cls=e.done?(a===d.a?"ok":"bad"):"";
+    app.innerHTML=`${e.done?`<section class="panel sheet rsheet">${resultHTML()}</section>`:""}<section class="panel sheet card ecard ${cls}" id="swipe">
+     <div class="sh"><span class="meta"><b class="qn">${i+1}.</b> / ${e.list.length} · ${esc(T[d.t])} · ${d.ea}. ea${past(d)&&mode!=="minta"?' · <span class="star">★</span>':""}</span>${vt}</div>
+     <p class="stmt">${esc(d.s)}</p>
+     <div class="ans">
+      <button class="big${a===true?(e.done?(d.a?" ok":" bad"):" chosen"):""}${e.done&&d.a&&a!==true?" keyb":""}" data-act="mark" data-v="1" ${e.done?"disabled":""}>Igaz<kbd>I</kbd></button>
+      <button class="big${a===false?(e.done?(!d.a?" ok":" bad"):" chosen"):""}${e.done&&!d.a&&a!==false?" keyb":""}" data-act="mark" data-v="0" ${e.done?"disabled":""}>Hamis<kbd>H</kbd></button>
+     </div>
+     ${e.done?`<div class="fb ${cls}"><span class="v">${a===null?"Nem jelölted":a===d.a?"Helyes":"Hibás"} – az állítás ${d.a?"igaz":"hamis"}.</span> ${esc(d.w)}</div>`:""}
+     <div class="bar cbar"><button class="btn ghost" data-act="prev" ${i<=0?"disabled":""}>‹ Előző</button><button class="btn ghost" data-act="next" ${i>=e.list.length-1?"disabled":""}>Következő ›</button>${e.done?"":`<button class="btn" data-act="submit">Beadom</button>`}</div>
+     <p class="hint">${meta}</p>
+    </section>`;
+  }else{
+    app.innerHTML=`<section class="panel sheet">
+    <div class="sh"><b>${title}</b><span class="shr">${meta}${vt}</span></div>
+    ${e.done?resultHTML():""}
+    <div class="cols"><span>igaz</span><span>hamis</span><span></span></div>
+    ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad":a===d.a?"ok":"bad"):"";
+     return `<div class="q ${cls}${i===e.sel?" sel":""}" id="q${i}" data-i="${i}">
+     <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
+     <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
+     <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea${past(d)&&mode!=="minta"?' · <span class="star">★</span>':""}</span></div>
+     ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}</div>`}).join("")}
+    <div class="bar">${e.done?`<button class="btn" data-act="again">Új lap</button>`:`<button class="btn" data-act="submit">Beadom</button><button class="btn ghost" data-act="again">Új lap</button>`}</div>
+    </section>`;
   }
-  const title=mode==="minta"?(lap==="r"?"Korábbi vizsgák – véletlen 20":"Korábbi vizsga, "+LAPNEV[lap]):"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba.";
-  app.innerHTML=`<section class="panel sheet">
-  <div class="sh"><b>${title}</b><span class="meta">${e.done?"beadva":`<span id="cnt">${e.ans.filter(a=>a!==null).length}</span>/${e.list.length} kitöltve`} · max. ${e.list.length} pont</span></div>
-  ${res}
-  <div class="cols"><span>igaz</span><span>hamis</span><span></span></div>
-  ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad":a===d.a?"ok":"bad"):"";
-   return `<div class="q ${cls}${i===e.sel?" sel":""}" id="q${i}" data-i="${i}">
-   <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
-   <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
-   <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea${past(d)&&mode!=="minta"?' · <span class="star">★</span>':""}</span></div>
-   ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}</div>`}).join("")}
-  <div class="bar">${e.done?`<button class="btn" id="again">Új lap</button>${e.list.some((d,i)=>e.ans[i]!==d.a)?`<button class="btn ghost" id="towrong">Hibák gyakorlása</button>`:""}`:`<button class="btn" id="submit">Beadom</button><button class="btn ghost" id="again">Új lap</button>`}</div>
-  </section>`;
-  examTape();refreshTheory();
+  examTape();refreshTheory();drawDock();
+}
+function submit(){
+  const e=exam;if(!e||e.done)return;const left=e.ans.filter(a=>a===null).length;
+  const b=document.querySelectorAll('[data-act="submit"]');
+  if(left&&!e.confirm){e.confirm=true;b.forEach(x=>x.textContent=`Még ${left} üres – biztos?`);setTimeout(()=>{if(exam===e&&!e.done){e.confirm=false;document.querySelectorAll('[data-act="submit"]').forEach(x=>x.textContent="Beadom")}},3000);return}
+  e.done=true;e.list.forEach((d,i)=>{e.ans[i]===d.a?wrong.delete(d.id):wrong.add(d.id)});saveWrong();e.sel=0;setSheet(false);drawExam();window.scrollTo({top:0,behavior:"smooth"});
 }
 function select(i,scroll){
   const e=exam;if(!e||i<0||i>=e.list.length)return;
-  e.sel=i;thOpen=false;thMobileOpen=false;
+  e.sel=i;thOpen=false;
+  if(examView()==="card"){const keep=sheetOpen;drawExam();if(keep)setSheet(true);return}
   app.querySelectorAll(".q.sel").forEach(x=>x.classList.remove("sel"));const r=$("q"+i);if(r){r.classList.add("sel");if(scroll)r.scrollIntoView({block:"nearest",behavior:"smooth"})}
-  examTape();refreshTheory();
+  examTape();refreshTheory();drawDock();
 }
 function mark(i,v){
-  const e=exam;if(e.done)return;e.ans[i]=e.ans[i]===v?null:v;
+  const e=exam;if(e.done)return;e.ans[i]=e.ans[i]===v?null:v;e.confirm=false;
+  if(examView()==="card"){drawExam();return}
   const r=$("q"+i);r.querySelectorAll(".box").forEach(x=>x.setAttribute("aria-pressed",e.ans[i]===(x.dataset.v==="1")));
   const c=$("cnt");if(c)c.textContent=e.ans.filter(a=>a!==null).length;
   select(i,false);
 }
 app.addEventListener("click",ev=>{
-  if(isExam()&&exam){
-    const box=ev.target.closest(".box");
-    if(box&&!exam.done){mark(+box.closest(".q").dataset.i,box.dataset.v==="1");return}
-    const b=ev.target.closest("button");
-    if(b&&b.id==="submit"){exam.done=true;exam.list.forEach((d,i)=>{exam.ans[i]===d.a?wrong.delete(d.id):wrong.add(d.id)});saveWrong();exam.sel=0;drawExam();window.scrollTo({top:0,behavior:"smooth"});return}
-    if(b&&b.id==="again"){newExam();window.scrollTo({top:0});return}
-    if(b&&b.id==="towrong"){setMode("wrong");return}
-    const q=ev.target.closest(".q");if(q)select(+q.dataset.i,false);
-  }else{
-    const b=ev.target.closest("button");if(!b)return;
-    if(b.dataset.ans!==undefined)answer(b.dataset.ans==="1");
-    if(b.id==="next")nextQ();
-  }
+  if(!(isExam()&&exam)||ev.target.closest("[data-act]"))return;
+  const box=ev.target.closest(".box");
+  if(box&&!exam.done){mark(+box.closest(".q").dataset.i,box.dataset.v==="1");return}
+  const q=ev.target.closest(".q");if(q)select(+q.dataset.i,false);
 });
 // ---- gyakorlás
 function newPractice(){
@@ -602,52 +727,65 @@ function newPractice(){
 }
 function drawPractice(){
   const p=prac;
-  if(!p.order.length){tape.innerHTML="";$("tstate").textContent="";drawTheory(null);
-    app.innerHTML=`<div class="panel empty">${mode==="wrong"?"Nincs mentett hibád. Írj egy vizsga-szimulációt – ami elcsúszik, ide kerül.":"Nincs a szűrőnek megfelelő állítás."}</div>`;return}
+  if(!p.order.length){tape.innerHTML="";$("tstate").innerHTML="";drawTheory(null);
+    app.innerHTML=`<div class="panel empty">${mode==="wrong"?"Nincs mentett hibád. Írj egy vizsga-szimulációt – ami elcsúszik, ide kerül.":"Nincs a szűrőnek megfelelő állítás."}</div>`;drawDock();return}
   if(p.i>=p.order.length){p.order=shuffle(p.order);p.i=0}
   const d=p.order[p.i],g=p.got,right=g!==null&&g===d.a;
-  const vis=p.hist.slice(-15),base=p.hist.length-vis.length;
+  const vis=p.hist.slice(mqSmall.matches?-6:-15),base=p.hist.length-vis.length;
   const cells=vis.map((h,k)=>({n:base+k+1,sym:h.g?"I":"H",cls:h.ok?"ok":"bad"}));
   if(g===null)cells.push({n:p.n+1,sym:"⊔",cls:"on"});
-  drawTape(cells,cells.length-1,`${p.ok}/${p.n} · sorozat ${p.streak}`);
-  app.innerHTML=`<section class="panel sheet card">
-  <div class="sh"><span class="meta">${esc(T[d.t])} · ${d.ea}. előadás${d.lap?' · <span class="star">★</span> korábbi vizsga: '+d.lap.map(n=>n+". lap").join(", "):d.bx?' · <span class="star">★</span> kérdésbank-változat':""}</span>
+  drawTape(cells,cells.length-1,`${p.ok}/${p.n} helyes · sorozat ${p.streak}`);
+  app.innerHTML=`<section class="panel sheet card" id="swipe">
+  <div class="sh"><span class="meta">${esc(T[d.t])} · ${d.ea}. ea${d.lap?' · <span class="star">★</span> '+d.lap.map(n=>n+". lap").join(", "):d.bx?' · <span class="star">★</span> bank':""}</span>
   <span class="meta">${mode==="wrong"?`<b>${p.order.length}</b> mentett hiba`:`${p.i+1} / ${p.order.length}`}</span></div>
   <p class="stmt">${esc(d.s)}</p>
   <div class="ans">
-   <button class="big${g!==null&&d.a?" ok":""}${g===true&&!d.a?" bad":""}" data-ans="1" ${g!==null?"disabled":""}>Igaz<kbd>I</kbd></button>
-   <button class="big${g!==null&&!d.a?" ok":""}${g===false&&d.a?" bad":""}" data-ans="0" ${g!==null?"disabled":""}>Hamis<kbd>H</kbd></button>
+   <button class="big${g!==null&&d.a?" ok":""}${g===true&&!d.a?" bad":""}" data-act="ans" data-v="1" ${g!==null?"disabled":""}>Igaz<kbd>I</kbd></button>
+   <button class="big${g!==null&&!d.a?" ok":""}${g===false&&d.a?" bad":""}" data-act="ans" data-v="0" ${g!==null?"disabled":""}>Hamis<kbd>H</kbd></button>
   </div>
   ${g!==null?`<div class="fb ${right?"ok":"bad"}"><span class="v">${right?"Helyes":"Nem"} – az állítás ${d.a?"igaz":"hamis"}.</span> ${esc(d.w)}</div>
-  <div class="bar"><button class="btn" id="next">Következő<kbd>Enter</kbd></button></div>`:""}
+  <div class="bar cbar"><button class="btn" id="next" data-act="nextq">Következő<kbd>Enter</kbd></button></div>`:""}
+  ${g!==null&&mqSmall.matches?`<p class="hint">Húzd balra a kártyát a következőhöz.</p>`:""}
   </section>`;
-  refreshTheory();
-  if(g!==null){const n=$("next");if(n)n.focus({preventScroll:true})}
+  refreshTheory();drawDock();
+  if(g!==null&&!mqDock.matches){const n=$("next");if(n)n.focus({preventScroll:true})}
 }
 function answer(v){
   const p=prac;if(!p||p.got!==null||!p.order.length)return;const d=p.order[p.i];
   p.got=v;p.n++;const r=v===d.a;
   if(r){p.ok++;p.streak++;wrong.delete(d.id)}else{p.streak=0;wrong.add(d.id)}
   p.hist.push({g:v,ok:r});saveWrong();drawPractice();
+  if(navigator.vibrate&&mqDock.matches&&!r)try{navigator.vibrate(30)}catch(e){}
 }
 function nextQ(){
   const p=prac;if(!p||p.got===null)return;
   if(mode==="wrong"){const d=p.order[p.i];if(!wrong.has(d.id))p.order.splice(p.i,1);else p.i++}else p.i++;
-  p.got=null;thOpen=false;thMobileOpen=false;drawPractice();
+  p.got=null;thOpen=false;setSheet(false);drawPractice();
+  if(mqDock.matches)window.scrollTo({top:Math.min(window.scrollY,$("app").offsetTop-120),behavior:"smooth"});
 }
+// ---- húzás (telefon)
+let tx=0,ty=0,tt=0;
+app.addEventListener("touchstart",ev=>{if(!ev.target.closest("#swipe"))return;const t=ev.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+app.addEventListener("touchend",ev=>{
+  if(!tt||!ev.target.closest("#swipe"))return;const t=ev.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tt=0;
+  if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.7)return;
+  if(isExam()&&exam&&examView()==="card")select(exam.sel+(dx<0?1:-1),false);
+  else if(!isExam()&&prac&&prac.got!==null&&dx<0)nextQ();
+},{passive:true});
 // ---- billentyűk
 document.addEventListener("keydown",ev=>{
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   const t=ev.target;if(t&&t.closest&&t.closest("input,textarea,summary"))return;
   const k=ev.key.toLowerCase();
-  if(k==="e"){thOpen=!thOpen;refreshTheory();return}
+  if(k==="escape"){setSheet(false);return}
+  if(k==="e"){thOpen=!thOpen;refreshTheory();drawDock();if(mqDock.matches)setSheet(thOpen);return}
   if(isExam()&&exam){
-    if(k==="arrowdown"||k==="j"){ev.preventDefault();select(exam.sel+1,true)}
-    else if(k==="arrowup"||k==="k"){ev.preventDefault();select(exam.sel-1,true)}
+    if(k==="arrowdown"||k==="j"||(examView()==="card"&&k==="arrowright")){ev.preventDefault();select(exam.sel+1,true)}
+    else if(k==="arrowup"||k==="k"||(examView()==="card"&&k==="arrowleft")){ev.preventDefault();select(exam.sel-1,true)}
     else if((k==="i"||k==="h")&&!exam.done){const i=exam.sel;mark(i,k==="i");if(i<exam.list.length-1)select(i+1,true)}
     return}
   if(k==="i")answer(true);else if(k==="h")answer(false);
-  else if((k==="enter"||k===" ")&&prac&&prac.got!==null){ev.preventDefault();nextQ()}
+  else if((k==="enter"||k===" "||k==="arrowright")&&prac&&prac.got!==null){ev.preventDefault();nextQ()}
 });
 document.addEventListener("click",ev=>{const d=$("tdet");if(d&&d.open&&!ev.composedPath().some(n=>n.id==="tdet"))d.open=false});
 saveWrong();setMode(["exam","practice","minta","wrong"].includes(mode)?mode:"exam");
