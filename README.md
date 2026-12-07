@@ -17,6 +17,10 @@ Gyakorlóoldal az ELTE *A számításelmélet alapjai II.* vizsga 1. feladatáho
 - **Telefonra optimalizálva:** vizsgán egyesével lapozós kártyanézet (húzással is), alsó válaszsáv nagy Igaz/Hamis gombokkal, alulról felcsúszó elméletpanel, mindig elérhető „Beadom” a szalag mellett; asztalin bármikor váltható lap- és kártyanézet.
 - Témaszűrő, eredmény témakörönként, világos/sötét téma.
 
+## llms.txt
+
+A teljes elméleti anyag (vizsgajegyzet, korábbi vizsgák kidolgozva, a 211 állítás válaszokkal) egyetlen szövegfájlban, nyelvi modelleknek: **https://daavid-codes.github.io/szamelm2-igaz-hamis/llms.txt**. Egy LLM-nek ezt megadva meg tudja oldani a feltöltött igaz/hamis és definíciós feladatokat.
+
 ## Felépítés
 
 Egyetlen önálló `index.html` – nincs build, nincs függőség (csak a Google Fonts betűtípus). Az állításbank a fájlban lévő `Q` tömb:

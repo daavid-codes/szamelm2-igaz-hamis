@@ -1,0 +1,1229 @@
+# A számításelmélet alapjai II. (ELTE IK) – teljes vizsgaanyag LLM-eknek
+
+> Teljes elméleti összefoglaló Tichler Krisztián *A számításelmélet alapjai II.* előadásai (12 előadás) és a korábbi vizsgalapok alapján. Témák: nulladrendű és elsőrendű logika, aszimptotika, Turing-gépek és változataik, számosság, eldönthetőség (R, RE, visszavezetés, Rice, PMP), Chomsky-hierarchia és LKA, P/NP/NP-teljesség, nevezetes NP-teljes problémák, coNP, tárbonyolultság, PSPACE. A célja, hogy egy nyelvi modell ebből meg tudja oldani a vizsga igaz/hamis, rövid kifejtős és definíció-/tételkimondó feladatait. A végén egy 211 állításos, ellenőrzött igaz/hamis bank is van, indoklásokkal.
+
+Ez a fájl önmagában teljes: minden definíció, tétel és vizsgatipp benne van, más forrás letöltése nem szükséges.
+
+## Útmutató a modellnek
+
+### A vizsga felépítése
+- **1. rész:** 20 igaz/hamis állítás (20 × 1 pont). Egyes vizsgákon az igaz/hamis rész ennél hosszabb vagy rövidebb.
+- **2. rész:** 10 rövid kifejtős kérdés (10 × 2 pont), pl. definíció + egy kapcsolódó tétel vagy egy kis példa.
+- **3. rész:** definíciók és tételek kimondása (kb. 20 pont), gyakran több alkérdéssel.
+- Egy korábbi (dec. 19-i, C szakirányos) vizsgán: kb. 4 definíciós kérdés, sok igaz/hamis, és 2 nagy, egyenként 3 részes kérdés.
+
+### Hogyan válaszolj
+1. **Az előadás definíciói az irányadók**, akkor is, ha más tankönyv máshogy definiálja (pl. a TG-nek külön elfogadó $q_i$ és elutasító $q_n$ állapota van, a szalag mindkét irányba végtelen, a $\delta$ mindenhol értelmezett; NTG-nél $\delta$ értékkészlete hatványhalmaz).
+2. **„Tudjuk, hogy…” + nyitott kérdés ⇒ HAMIS.** Nyitott: $P \ne NP$, $NP \ne coNP$, $L \ne NL$, $P \ne PSPACE$, $P \ne NP\cap coNP$, léteznek-e NP-köztes nyelvek, Gráfizomorfizmus P-beli vagy NP-teljes-e. Bizonyított: $P \subseteq NP$, $NL \subsetneq PSPACE$, $P \subsetneq EXPTIME$, $PSPACE = NPSPACE$, $NL = coNL$, $P = coP$, PRÍMEK $\in P$.
+3. Ha egy állítás „X NP-teljes” alakú egy P-beli problémára (pl. 2SAT, 2Színezés), a várt válasz **hamis** (csak $P = NP$ esetén lehetne igaz).
+4. **A visszavezetés iránya:** $L_1 \le L_2$ esetén $L_2 \in$ R/RE/P/NP ⇒ $L_1 \in$ ugyanaz; és $L_1 \notin$ R/RE ⇒ $L_2 \notin$ ugyanaz. A fordított irányok hamisak.
+5. Igaz/hamis válasz formája: **Igaz** vagy **Hamis**, egy mondatos indoklással (definíció, tétel vagy ellenpélda). Ha egy ellenpélda megcáfolja az általános állítást, az állítás hamis.
+6. Definíciós kérdésnél a **formális** definíciót add meg (rendezett n-es minden komponense, $\delta$ típusa, a „legszűkebb halmaz” típusú induktív definíciók), utána ha kérik, a tételt pontos feltételekkel.
+7. Ha a feladat egy konkrét gráfot, gépet vagy formulát ad meg, számold végig, ne csak a szabályból következtess.
+8. Az anyagban a hivatkozás „NN. ea, p.M” formában az NN. előadás diasorának M. oldalát jelenti. A **Kiegészítés** jelölésű részek nincsenek szó szerint a diákon. A **Saját** jelölésűek vizsgatippek és csapdák.
+
+### Jelölések
+$i$ = igaz, $h$ = hamis; $\sqcup$ = üres szalagjel; $q_0$, $q_i$, $q_n$ = kezdő, elfogadó, elutasító állapot; $\vdash$, $\vdash^*$ = egy-, illetve többlépéses konfigurációátmenet; $\overline L$ = $L$ komplementere ($\Sigma^* \setminus L$); $\le$ = (kiszámítható) visszavezetés; $\le_p$ = polinom idejű visszavezetés; $\le_\ell$ = logaritmikus tárral való visszavezetés; $\langle M\rangle$ = $M$ kódja; $L_u$ = univerzális nyelv; $L_h$ = megállási probléma; $\models_0$, $\sim_0$ = nulladrendű következmény, illetve ekvivalencia; $\models$, $\sim$ = elsőrendű megfelelőik. Rövidítések: HÚ = irányított Hamilton-út, IHÚ = irányítatlan Hamilton-út, IHK = irányítatlan Hamilton-kör, LKA = lineárisan korlátolt automata, NTG = nemdeterminisztikus Turing-gép, DTG = determinisztikus TG, OTG = offline TG.
+
+## Linkek
+- [Igaz/hamis gyakorlóoldal](https://daavid-codes.github.io/szamelm2-igaz-hamis/): ugyanez az állításbank interaktívan.
+- [Forráskód (GitHub)](https://github.com/daavid-codes/szamelm2-igaz-hamis)
+
+## Elméleti anyag
+
+Az alábbi fejezetek a teljes vizsgajegyzet. A 0. fejezet a leggyakoribb igaz/hamis csapdákat foglalja össze; a 15–16. fejezet korábbi vizsgák kidolgozott kérdéseit tartalmazza.
+
+### 0. Igaz/hamis – csapdák és gyors szabályok
+
+**Saját, Összefoglaló - A „státusztábla” (ezt kell fejből tudni)**
+
+| Nyelv / probléma | Hol van? |
+|---|---|
+| $L_{\text{átló}}$ | $\notin RE$ |
+| $L_u$, $L_h$, $L_{PMP}$, $\text{UnsatPred}$, $\text{ValidityPred}$ | $\in RE \setminus R$ |
+| $\overline{L_u}$, $\overline{L_h}$, $\overline{L_{PMP}}$, $\text{SatPred}$ | $\notin RE$ |
+| $L_{ECF}$ (egyértelmű CF grammatika), CF metszet üres? / egyenlő? / tartalmazás? / $=\Gamma^*$? | $\notin R$ |
+| nemtriviális tulajdonság $L_{\mathcal P}$ (Rice) | $\notin R$ |
+| nulladrendű: kielégíthető?, tautológia?, $\sim_0$?, $\models_0$? | $\in R$ (ítélettábla) |
+| 2SAT, HORNSAT, 2Színezés, Elér, Összefüggő, Teljes párosítás, Prímek | $\in P$ |
+| SAT, 3SAT, kSAT ($k\ge3$), 3Színezés, Klikk, Független, Lefogó, Hipergráf lefogó, HÚ, IHÚ, IHK, TSP, Részletösszeg, Hátizsák, Partíció, Ládapakolás, Részgráfizomorfizmus, Diophantoszi egyenlőtlenségrendszer | NP-teljes |
+| Unsat, Taut | coNP-teljes |
+| Gráfizomorfizmus, Prímfaktorizáció | NP-köztes **jelölt** (nem tudjuk!) |
+| Elér | NL-teljes ($\le_\ell$-re) |
+| QSAT, Földrajzi játék, 1-típusú szóprobléma, Helyben elfogadás, korlátos go | PSPACE-teljes |
+
+**Saját, Csapdák - Amit a vizsga szeret megfordítani**
+1. **Visszavezetés iránya.** $L_1 \le L_2$: a *jobb oldal* „öröklődik lefelé”, a *bal oldal* „nehézsége felfelé”.
+   - $L_2 \in R$ (RE, P, NP) ⇒ $L_1 \in R$ (RE, P, NP). ✅
+   - $L_1 \notin R$ (RE) ⇒ $L_2 \notin R$ (RE). ✅
+   - $L_1 \in RE$ ⇒ $L_2 \in RE$ ❌ · $L_2 \notin R$ ⇒ $L_1 \notin R$ ❌
+2. **„Tudjuk, hogy…”** – nyitott kérdés esetén mindig **hamis**: $P \ne NP$, $NP \ne coNP$, léteznek NP-köztes nyelvek, Gráfizomorfizmus NP-teljes / P-beli, $L \ne NL$, $P \ne PSPACE$. Amit *tudunk*: $P \subseteq NP$, $NL \subsetneq PSPACE$, $P \subsetneq EXPTIME$, $PSPACE = NPSPACE$, $NL = coNL$, Prímek $\in P$.
+3. **NTG elfogadás:** elég **egy** elfogadó számítás; a többi lehet elutasító, elakadó vagy végtelen. NTG-nél $|\delta(q,a)| = 0$ is megengedett.
+4. **$\overline{NP} \ne coNP$**: $coNP = \{L \mid \overline{L} \in NP\}$, nem az NP osztály halmazelméleti komplementere.
+5. **Valódi részhalmaz ≠ nagyobb számosság** ($\mathbb N \subsetneq \mathbb Z$, de $|\mathbb N| = |\mathbb Z|$).
+6. **Elsőrendű szintaxis:** predikátum *nem* lehet argumentum ($p(x,p(y,x))$ ❌), függvényszimbólum *term*, nem formula ($\forall x f(x,y)$ ❌).
+7. **Precedencia:** kvantor köt a legerősebben: $\forall x\exists y P(x,y) \to Q(x)$ = $(\forall x\exists y P(x,y)) \to Q(x)$ → $x$ szabad, **nem zárt**. Implikáció **jobbra** zárójelez: $x\to y\to z = x\to(y\to z) \not\sim_0 (x\to y)\to z$.
+8. **NTG → DTG** szimuláció: $2^{O(f(n))}$, *nem* $O(f^2(n))$. A **többszalagos → egyszalagos** szimuláció az $O(f^2(n))$.
+9. **Tár vs idő:** $TIME(f) \subseteq SPACE(f)$ (illetve NTIME ⊆ NSPACE), de $SPACE(f) \subseteq TIME(f)$ **hamis** (tárral exponenciálisan sok idő is járhat).
+10. **Monotonitás:** $k$-színezhető ⇒ $k'$-színezhető minden $k' \ge k$-ra, de visszafelé nem. Van $k$ méretű klikk/független ⇒ kisebb is van; van $k$ méretű lefogó ⇒ nagyobb is van.
+11. **Független–lefogó dualitás:** $F$ független ⇔ $V\setminus F$ lefogó. „Van 6-os független halmaz” ⇒ *van* $\le 4$ elemű lefogó, de **nem** azt, hogy minden lefogó $\ge 4$. „Van 6-os klikk” ⇒ minden lefogó $\ge 5$ (a klikkből legfeljebb 1 csúcs maradhat ki).
+12. **Offline TG:** az első (bemeneti) szalag csak olvasható; számító OTG-nél az utolsó csak írható. A szalagszám nincs korlátozva.
+13. **Eldönthető ≠ hatékony:** minden NP-teljes nyelv eldönthető (sőt $\in EXPTIME$).
+
+**Saját, Gyors aszimptotika-szabályok**
+- $\log_a n = \Theta(\log_b n)$ ($a,b>1$) · polinom $= O(c^n)$ ($c>1$), de nem $\Omega$ · $\log n = O(n^c)$ ($c>0$)
+- $\lim f/g = c > 0$ ⇒ $\Theta$ (tehát $O$ és $\Omega$ is) · $\lim = 0$ ⇒ $O$, de nem $\Omega$ · $\lim=\infty$ ⇒ $\Omega$, de nem $O$
+- $(4/5)^n \to 0$, így semmilyen pozitív polinom nem $O((4/5)^n)$.
+
+### 1. Nulladrendű logika (ítéletkalkulus)
+
+**Definíció - Ítéletlogikai formula** (1. ea, p.18)
+Adott a $Var = \{x_1, x_2, \dots\}$ megszámlálhatóan végtelen ítéletváltozó-halmaz. $Form$ a legszűkebb halmaz, melyre
+- minden $x \in Var$ esetén $x \in Form$,
+- ha $\varphi \in Form$, akkor $\neg\varphi \in Form$,
+- ha $\varphi, \psi \in Form$, akkor $(\varphi\wedge\psi), (\varphi\vee\psi), (\varphi\to\psi) \in Form$.
+
+**Szabály - Zárójelelhagyás, precedencia** (1. ea, p.25)
+Csökkenő precedencia: $\neg, \wedge, \vee, \to$. Konjunkció-/diszjunkciólánc belső zárójelei elhagyhatók (asszociatív). Implikációlánc alapértelmezett zárójelezése **jobbról**: $X_1 \to (X_2 \to (\dots \to X_n))$ – $\to$ nem asszociatív.
+
+**Definíció - Interpretáció, igazságérték** (1. ea, p.34)
+$I: Var(\varphi) \to \{i, h\}$ a $\varphi$ egy interpretációja. $B_I(\varphi)$ rekurzívan: $B_I(x) = I(x)$, $B_I(\neg\varphi) = \neg B_I(\varphi)$, $B_I(\varphi \circ \psi) = B_I(\varphi) \circ B_I(\psi)$. $|Var(\varphi)| = n$ esetén $2^n$ interpretáció van.
+
+**Definíció - Szemantikus tulajdonságok** (1. ea, p.44)
+- $I \models_0 \varphi$ ($I$ kielégíti $\varphi$-t), ha $B_I(\varphi) = i$.
+- $\varphi$ **kielégíthető**, ha van ilyen $I$; **kielégíthetetlen**, ha nincs.
+- $\varphi$ **tautológia** ($\models_0 \varphi$), ha minden $I$ kielégíti.
+- $\varphi \models_0 \psi$ (**tautologikus következmény**), ha minden $\varphi$-t kielégítő $I$ kielégíti $\psi$-t is.
+- $\varphi \sim_0 \psi$ (**tautologikusan ekvivalens**), ha $\varphi \models_0 \psi$ és $\psi \models_0 \varphi$.
+
+Formulahalmazra (1. ea, p.71): $I \models_0 \mathcal F$, ha $\mathcal F$ minden elemét kielégíti; $\mathcal F \models_0 \varphi$, ha minden $\mathcal F$-et kielégítő $I$ kielégíti $\varphi$-t.
+
+**Tétel - A szemantikus fogalmak kapcsolata** (1. ea, p.76)
+- $\varphi$ kielégíthetetlen $\iff$ $\neg\varphi$ tautológia.
+- $\mathcal F \models_0 \varphi$ $\iff$ $\mathcal F \cup \{\neg\varphi\}$ kielégíthetetlen.
+
+**Tétel - Fontosabb logikai törvények** (1. ea, p.56)
+kettős tagadás, idempotencia, kommutativitás, asszociativitás, disztributivitás, elnyelés, $\varphi\to\psi \sim_0 \neg\varphi\vee\psi$, De Morgan, $\varphi\vee\neg\varphi \sim_0 \top$, $\varphi\wedge\neg\varphi \sim_0 \bot$, $\varphi\vee\top\sim_0\top$, $\varphi\wedge\bot\sim_0\bot$, $\varphi\vee\bot\sim_0\varphi$, $\varphi\wedge\top\sim_0\varphi$.
+
+**Definíció - Literál, klóz, KNF, DNF** (1. ea, p.81)
+- **Literál**: $x$ vagy $\neg x$ ($x \in Var$); $x$ és $\neg x$ komplemens literálpár.
+- **Klóz (elemi diszjunkció)**: $\ell_1 \vee \dots \vee \ell_n$, a literálok **páronként különböző alapúak**.
+- **KNF**: $C_1 \wedge \dots \wedge C_m$ ($m \ge 1$), ahol minden $C_i$ klóz.
+- **Elemi konjunkció, DNF**: ugyanez $\wedge$ és $\vee$ felcserélésével.
+
+Pl. $x \vee \neg y \vee z$ egyszerre 1-tagú KNF és 3-tagú DNF.
+
+**Saját, Javítás - kKNF**
+A $k$KNF **nem** az, hogy „minden tag minden változót tartalmaz”! $k$KNF = olyan KNF, ahol **minden klóz pontosan $k$ darab, páronként különböző alapú literál** diszjunkciója (8. ea, p.98).
+
+**Tétel - Normálformák létezése** (1. ea, p.88)
+Minden ítéletkalkulusbeli formulához megadható vele tautologikusan ekvivalens DNF és KNF is. (DNF: az igaz sorokhoz elemi konjunkciók diszjunkciója; KNF: a hamis sorokhoz elemi diszjunkciók konjunkciója.)
+Gyakorlatban: (1) $\to$ eliminálása, (2) $\neg$ bevitele a változókhoz (De Morgan), (3) disztributivitással kétszintűre lapítás.
+
+**Definíció - Rezolvens, rezolúció** (1. ea, p.106)
+Ha $C_1 = C_1' \vee \ell_1$, $C_2 = C_2' \vee \ell_2$ **pontosan egy** komplemens literálpárt tartalmaz ($\ell_1, \ell_2$), akkor $res(C_1, C_2) := C_1' \vee C_2'$ (ha mindkettő egyetlen literál: $\Box$, üres klóz).
+Rezolúciós levezetés: klózsorozat, ahol minden tag $S$-beli vagy két korábbi rezolvense.
+
+**Tétel** (1. ea, p.119): $S$ klózhalmaz kielégíthetetlen $\iff$ $S$-ből levezethető $\Box$.
+
+**Definíció - Horn-formula** (8. ea, p.143)
+Olyan KNF, amelynek minden klóza **legfeljebb egy** pozitív (negálatlan) literált tartalmaz.
+
+### 2. Elsőrendű logika
+
+**Definíció - Elsőrendű nyelv szimbólumhalmaza** (2. ea, p.6)
+$Pred$ (predikátumszimbólumok), $Func$ (függvényszimbólumok), $Cnst$ (konstansok) – véges halmazok; $Ind = \{x_1, x_2, \dots\}$ individuumváltozók (megszámlálhatóan végtelen); $\neg, \wedge, \vee, \to, \forall, \exists$; zárójelek, vessző. Minden szimbólumhoz aritás $ar(s) \in \mathbb N$ (konstans: 0).
+
+**Definíció - Term és formula** (2. ea, p.13)
+**Term**: $x \in Ind$; $c \in Cnst$; $f(t_1,\dots,t_{ar(f)})$, ha $f \in Func$ és $t_i$ termek.
+**Formula**: $p(t_1,\dots,t_{ar(p)})$ (atomi formula, $p\in Pred$, $t_i$ **termek**); $\neg\varphi$; $(\varphi\circ\psi)$; $\forall x\varphi$, $\exists x\varphi$.
+- ✅ $p(x, f(y,z))$ · ❌ $p(x, q(y,z))$ (predikátum nem lehet argumentum) · ❌ $\forall x f(x,y)$ ($f(x,y)$ term, nem formula) · ❌ $f(x)$, ha $ar(f)=2$.
+
+**Szabály - Precedencia elsőrendben** (2. ea, p.35)
+$\forall, \exists, \neg, \wedge, \vee, \to$ (csökkenő). A kvantor tehát csak a közvetlenül utána álló (legszűkebb) részformulára vonatkozik.
+
+**Definíció - Interpretáció és változókiértékelés** (2. ea, p.38)
+$\mathcal I = \langle U, I_{Pred}, I_{Func}, I_{Cnst}\rangle$: $U$ nemüres univerzum, $p^{\mathcal I} \subseteq U^{ar(p)}$ reláció, $f^{\mathcal I}: U^{ar(f)} \to U$ művelet, $c^{\mathcal I} \in U$.
+**Változókiértékelés**: $\kappa: Ind \to U$. $\kappa^*$ a $\kappa$ **$x$-variánsa**, ha $x$-en kívül mindenhol megegyezik vele.
+$|\forall x\varphi|^{\mathcal I,\kappa} = i$ ⇔ $\kappa$ minden $x$-variánsára igaz; $\exists$: legalább egyre.
+
+**Definíció - Szabad és kötött előfordulás, zárt formula** (2. ea, p.74)
+$x$ egy előfordulása **kötött**, ha egy $\exists x\psi$ vagy $\forall x\psi$ alakú részformulába esik, különben **szabad**. **Zárt** a formula, ha minden változóelőfordulás kötött (ekkor az igazságérték nem függ $\kappa$-tól).
+
+**Definíció - Elsőrendű szemantikus fogalmak** (2. ea, p.81)
+- $\varphi$ **kielégíthető**, ha van $\mathcal I, \kappa$, amire $|\varphi|^{\mathcal I,\kappa} = i$.
+- $\varphi$ **logikailag igaz (érvényes)**, $\models\varphi$, ha minden $\mathcal I,\kappa$-ra $|\varphi|^{\mathcal I,\kappa} = i$.
+- $\varphi \sim \psi$ (**logikailag ekvivalens**), ha minden $\mathcal I, \kappa$-ra azonos az értékük.
+- $\mathcal F \models \varphi$ (**logikai következmény**), ha minden $\mathcal I,\kappa$-ra, ha $\mathcal F$ minden eleme igaz, akkor $\varphi$ is.
+
+Példa logikailag igaz, kvantoros formulára: $\forall x\, P(x) \to P(c)$, vagy $\forall x\,(P(x) \vee \neg P(x))$.
+
+**Tétel - Elsőrendű törvények (válogatás)** (2. ea, p.85)
+$\neg\exists xA \sim \forall x\neg A$, $\neg\forall xA \sim \exists x\neg A$ · $\forall x\forall y A \sim \forall y\forall x A$ · ha $x$ nem szabad $A$-ban: $A \wedge \forall xB \sim \forall x(A\wedge B)$ stb., $\forall x B \to A \sim \exists x(B\to A)$ · $\forall xA \wedge \forall xB \sim \forall x(A\wedge B)$, $\exists xA \vee \exists xB \sim \exists x(A\vee B)$.
+
+### 3. Függvények aszimptotikus viselkedése
+
+**Definíció - $O$, $\Omega$, $\Theta$** (2. ea, p.109)
+$f, g: \mathbb N \to \mathbb R_0^+$.
+- $f = O(g)$ (**aszimptotikus felső korlát**), ha $\exists c > 0$, $N \in \mathbb N$: $f(n) \le c\cdot g(n)$ minden $n \ge N$-re.
+- $f = \Omega(g)$ (**alsó korlát**), ha $\exists c > 0$, $N$: $f(n) \ge c\cdot g(n)$ minden $n \ge N$-re.
+- $f = \Theta(g)$ (**éles korlát**), ha $\exists c_1, c_2 > 0$, $N$: $c_1 g(n) \le f(n) \le c_2 g(n)$ minden $n\ge N$-re.
+
+**Tétel - Tulajdonságok** (2. ea, p.114)
+$O, \Omega, \Theta$ reflexív és tranzitív; $\Theta$ szimmetrikus (ekvivalenciareláció); $f = O(g) \iff g = \Omega(f)$. Zártak összeadásra és pozitív konstanssal szorzásra; $f + g = \Theta(\max\{f,g\})$.
+**Határérték** (2. ea, p.121): $f/g \to \infty$ ⇒ $f = \Omega(g)$, $f \ne O(g)$; $f/g \to c > 0$ ⇒ $f = \Theta(g)$; $f/g \to 0$ ⇒ $f = O(g)$, $f \ne \Omega(g)$.
+**Nevezetesek** (2. ea, p.125): $a_kn^k+\dots = \Theta(n^k)$ ($a_k>0$); $p(n) = O(c^n)$, de nem $\Omega$ ($c>1$); $d^n = O(c^n)$, de nem $\Omega$ ($c>d>1$); $\log_a n = \Theta(\log_b n)$; $\log n = O(n^c)$, de nem $\Omega$ ($c>0$).
+
+### 4. Turing-gépek
+
+**Tézis - Church–Turing-tézis** (3. ea, p.113)
+Minden formalizálható probléma, ami megoldható algoritmussal, megoldható Turing-géppel is. **Nem tétel** – nem bizonyítható, mert az algoritmus intuitív fogalmát használja.
+
+**Definíció - Turing-gép** (3. ea, p.134)
+$M = \langle Q, \Sigma, \Gamma, \delta, q_0, q_i, q_n\rangle$ rendezett hetes, ahol
+- $Q$ az állapotok véges, nemüres halmaza;
+- $q_0, q_i, q_n \in Q$: kezdő-, elfogadó- és elutasító állapot;
+- $\Sigma$ és $\Gamma$ ábécék (bemenő jelek, szalagszimbólumok), $\Sigma \subseteq \Gamma$ és $\sqcup \in \Gamma\setminus\Sigma$;
+- $\delta: (Q\setminus\{q_i,q_n\}) \times \Gamma \to Q \times \Gamma \times \{L,S,R\}$ az átmenetfüggvény, a teljes $(Q\setminus\{q_i,q_n\})\times\Gamma$-n értelmezett.
+
+**Definíció - Konfiguráció** (3. ea, p.143)
+$uqv$, ahol $q \in Q$, $u, v \in \Gamma^*$, $v \ne \varepsilon$: a szalag tartalma $uv$, az állapot $q$, a fej $v$ első betűjén áll. Kezdőkonfiguráció $u \in \Sigma^*$-ra: $q_0u\sqcup$. Elfogadó: $q = q_i$; elutasító: $q = q_n$; ezek együtt a megállási konfigurációk.
+
+**Definíció - Egylépéses és többlépéses konfigurációátmenet** (3. ea, p.157)
+$uqav$-ra ($a\in\Gamma$):
+- $\delta(q,a) = (r,b,R)$: $uqav \vdash ubrv'$ ($v' = v$, ha $v\neq\varepsilon$, különben $\sqcup$);
+- $\delta(q,a) = (r,b,S)$: $uqav \vdash urbv$;
+- $\delta(q,a) = (r,b,L)$: $uqav \vdash u'rcbv$, ahol $u'c = u$ (ha $u = \varepsilon$: $u' = \varepsilon$, $c = \sqcup$).
+
+$\vdash^*$ (3. ea, p.162): a $\vdash$ reflexív, tranzitív lezártja.
+
+**Definíció - Felismert nyelv, felismerhető és eldönthető nyelv** (3. ea, p.167)
+$L(M) = \{u \in \Sigma^* \mid q_0u\sqcup \vdash^* xq_iy$, valamely $x,y\in\Gamma^*$, $y\neq\varepsilon\}$.
+$L$ **Turing-felismerhető**, ha $L = L(M)$ valamely $M$-re; **eldönthető**, ha van olyan $M$, ami minden bemeneten megállási konfigurációba jut és $L(M) = L$.
+$RE = \{L \mid \exists M: L(M) = L\}$ (rekurzívan felsorolható), $R = \{L \mid \exists$ minden inputon megálló $M$: $L(M)=L\}$ (rekurzív). $R \subseteq RE$ (3. ea, p.172).
+
+**Definíció - Futási idő, időkorlát** (3. ea, p.174)
+$M$ futási ideje $u$-n $t$, ha a kezdőkonfigurációból $t$ lépésben jut megállási konfigurációba (ha nincs ilyen: végtelen). $M$ **$f(n)$ időkorlátos**, ha minden $u$-ra a futási idő legfeljebb $f(|u|)$.
+
+### 5. TG-változatok (többszalagos, NTG)
+
+**Definíció - $k$-szalagos Turing-gép** (4. ea, p.7)
+$M = (Q,\Sigma,\Gamma,\delta,q_0,q_i,q_n)$, minden komponens mint egyszalagosnál, de
+$\delta: (Q\setminus\{q_i,q_n\}) \times \Gamma^k \to Q \times \Gamma^k \times \{L,S,R\}^k$.
+Konfiguráció (4. ea, p.8): $(q, u_1, v_1, \dots, u_k, v_k)$; kezdő: az input az 1. szalagon, a többi üres. Egy lépés = minden fej egyszerre olvas/ír/lép, egymástól független irányba.
+
+**Tétel - $k$ szalag szimulálása egy szalaggal** (4. ea, p.34)
+Két TG **ekvivalens**, ha ugyanazt a nyelvet ismerik fel. Minden $k$-szalagos $M$-hez van ekvivalens egyszalagos $M'$; ha $M$ $f(n) = \Omega(n)$ időkorlátos, akkor $M'$ **$O(f(n)^2)$** időkorlátos.
+
+**Tétel - Egy irányban végtelen szalag** (4. ea, p.52)
+Minden egyszalagos TG-hez van vele ekvivalens, egy irányban végtelen szalagos TG (két egyirányú szalaggal, majd azt egy szalaggal szimulálva).
+
+**Definíció - Nemdeterminisztikus Turing-gép (NTG)** (4. ea, p.62)
+$M = (Q,\Sigma,\Gamma,\delta,q_0,q_i,q_n)$, ahol $Q, q_0, q_i, q_n, \Sigma, \Gamma$ mint a determinisztikus esetben, és
+$\delta: (Q\setminus\{q_i,q_n\}) \times \Gamma \to \mathcal P(Q\times\Gamma\times\{L,S,R\})$.
+Egy párhoz **akárhány** (0, 1, 5, …) hármas tartozhat. $L(M)$ formálisan ugyanúgy definiált: $u \in L(M)$ ⇔ **van** elfogadó konfigurációba vezető számítás.
+
+**Definíció - Nemdeterminisztikus számítási fa** (4. ea, p.78)
+$u$-hoz tartozó gyökeres fa, csúcsai $M$ konfigurációival címkézettek, gyökér: $q_0u\sqcup$. Ha $C$ egy csúcs címkéje, akkor $|\{C' \mid C \vdash C'\}|$ gyereke van, címkéik éppen ezek. $u \in L(M)$ ⇔ a fának van elfogadó konfigurációjú levele.
+
+**Definíció - NTG-vel eldöntés, időkorlát** (4. ea, p.85)
+$M$ **eldönti** $L$-et, ha felismeri, és minden $u$ számítási fája véges, minden levele elfogadó vagy elutasító konfiguráció.
+$M$ **$f(n)$ időkorlátos**, ha minden $n$ hosszú $u$ számítási fája legfeljebb $f(n)$ magas.
+
+**Tétel - NTG szimulálása determinisztikussal** (4. ea, p.97)
+Minden $f(n)$ időkorlátos NTG-hez van ekvivalens **$2^{O(f(n))}$** időkorlátos determinisztikus TG (a számítási fa szélességi bejárása, szelektorok hossz-lexikografikus sorrendben).
+
+**Definíció - Hossz-lexikografikus (shortlex) rendezés** (4. ea, p.92)
+$u <_{\text{shortlex}} v$ ⇔ $|u| < |v|$, vagy $|u| = |v|$ és az első eltérő pozíción $u$ betűje kisebb. Pl. $\{a<b\}$: $\varepsilon, a, b, aa, ab, ba, bb, aaa, \dots$ – **előbb a hossz számít!**
+
+### 6. Számosság, TG-kódolás
+
+**Definíció - Számosságok összehasonlítása** (5. ea, p.8)
+$|A| = |B|$, ha van bijekció; $|A| \ge |B|$, ha van injekció $B$-ből $A$-ba; $|A| > |B|$, ha van injekció $B \to A$, de bijekció nincs.
+**Cantor–Bernstein–Schröder**: ha van injekció $A\to B$ és $B\to A$, akkor van bijekció.
+
+**Definíció - Megszámlálhatóan végtelen, megszámlálható, kontinuum** (5. ea, p.19)
+**Megszámlálhatóan végtelen**: van bijekció $A$ és $\mathbb N$ között. **Megszámlálható**: véges vagy megszámlálhatóan végtelen. **Kontinuum** (5. ea, p.23): van bijekció $A$ és $\mathbb R$ között.
+- $|\mathbb N| = |\mathbb Z| = |\mathbb N\times\mathbb N| = |\mathbb Q| = |\{0,1\}^*|$ (shortlex bijekció)
+- $|\mathbb R| = |(0,1)| = |\{0,1\}^{\mathbb N}| = |\mathcal P(\{0,1\}^*)|$ (karakterisztikus sorozat)
+- Megszámlálható sok megszámlálható halmaz uniója megszámlálható.
+
+**Tétel - Cantor-féle átlós módszer, hatványhalmaz** (5. ea, p.40)
+$|\mathbb R| > |\mathbb N|$. Általában (5. ea, p.51): minden $H$ halmazra $|\mathcal P(H)| > |H|$ ⇒ végtelen sok számosság van; $\aleph_0 = |\mathbb N|$, $c = |\mathcal P(\mathbb N)| = |\mathbb R|$.
+
+**Definíció - TG kódja $\langle M\rangle$** (5. ea, p.61)
+$\Sigma = \{0,1\}$, $Q = \{p_1,\dots,p_k\}$ ($p_1 = q_0$, $p_{k-1} = q_i$, $p_k = q_n$), $\Gamma = \{X_1, \dots, X_m\}$ ($X_1 = 0, X_2 = 1, X_3 = \sqcup$), $D_1 = R, D_2 = S, D_3 = L$.
+$\delta(p_i, X_j) = (p_r, X_s, D_t)$ kódja: $0^i10^j10^r10^s10^t$; $\langle M\rangle$ = az átmenetkódok **11**-gyel elválasztva. $\langle M, w\rangle := \langle M\rangle 111 w$.
+
+**Tétel - Létezik nem Turing-felismerhető nyelv** (5. ea, p.66)
+A TG-ek megszámlálhatóan sokan vannak (kód: injekció $\{0,1\}^*$-ba), a $\{0,1\}$ feletti nyelvek kontinuum sokan. → A nyelvek „többsége” $\notin RE$.
+
+### 7. Eldönthetetlenség – R és RE
+
+**Tétel - Az átlós nyelv** (5. ea, p.72)
+$w_i$: $\{0,1\}^*$ $i$. szava shortlex szerint, $M_i$: a $w_i$ által kódolt TG.
+$L_{\text{átló}} := \{w_i \mid w_i \notin L(M_i)\}$, és **$L_{\text{átló}} \notin RE$** (Cantor-féle átlós módszer).
+
+**Tétel - Univerzális nyelv** (5. ea, p.81)
+$L_u = \{\langle M, w\rangle \mid w \in L(M)\}$. **$L_u \in RE$** (univerzális TG), **$L_u \notin R$** (5. ea, p.93; $L_u$ eldöntőjéből $L_{\text{átló}}$-t felismerő gép lenne).
+
+**Tétel - Komplementer** (5. ea, p.101)
+- Ha $L \in RE$ és $\overline L \in RE$, akkor $L \in R$.
+- **$RE$ nem zárt** a komplementerképzésre (5. ea, p.105): $L \in RE\setminus R$ ⇒ $\overline L \notin RE$.
+- **$R$ zárt** a komplementerképzésre ($q_i$ és $q_n$ felcserélése).
+
+**Definíció - Szófüggvényt kiszámító TG, kiszámítható függvény** (5. ea, p.112)
+Az $M = (Q,\Sigma,\Delta,\delta,q_0,q_i,(q_n))$ TG **kiszámítja** az $f:\Sigma^*\to\Delta^*$ szófüggvényt, ha minden $u \in \Sigma^*$-ra megáll, és ekkor $f(u) \in \Delta^*$ olvasható az **utolsó** szalagján. ($q_i$/$q_n$ megkülönböztetése itt felesleges.)
+$f$ **kiszámítható**, ha van őt kiszámító TG.
+
+**Definíció - Visszavezetés** (5. ea, p.116)
+$L_1 \subseteq \Sigma^*$ **visszavezethető** $L_2 \subseteq \Delta^*$-ra ($L_1 \le L_2$), ha van olyan $f: \Sigma^* \to \Delta^*$ kiszámítható szófüggvény, hogy $w \in L_1 \iff f(w) \in L_2$. ($f$ nem kell injektív vagy szürjektív legyen.)
+
+**Tétel - Visszavezetés és R, RE** (5. ea, p.122)
+- $L_1 \le L_2$ és $L_2 \in RE$ ⇒ $L_1 \in RE$; $L_2 \in R$ ⇒ $L_1 \in R$.
+- Következmény: $L_1 \le L_2$ és $L_1 \notin RE$ ⇒ $L_2 \notin RE$; $L_1 \notin R$ ⇒ $L_2\notin R$.
+- A visszavezetés **tranzitív** (6. ea, p.93).
+
+**Tétel - Megállási probléma** (5. ea, p.133)
+$L_h = \{\langle M, w\rangle \mid M$ megáll a $w$ bemeneten$\}$. **$L_h \notin R$** ($L_u \le L_h$), **$L_h \in RE$** (5. ea, p.149; $L_h \le L_u$). Így $\overline{L_h} \notin RE$.
+
+### 8. Rice, PMP, CF grammatikák, logika
+
+**Tétel - Rice-tétel** (6. ea, p.5)
+$\mathcal P \subseteq RE$ a rekurzívan felsorolható nyelvek egy **tulajdonsága**; **triviális**, ha $\mathcal P = \emptyset$ vagy $\mathcal P = RE$. $L_{\mathcal P} = \{\langle M\rangle \mid L(M) \in \mathcal P\}$.
+Ha $\mathcal P$ nemtriviális, akkor **$L_{\mathcal P} \notin R$**.
+Következmények (6. ea, p.34): eldönthetetlen, hogy $L(M)$ üres-e, véges-e, környezetfüggetlen-e, tartalmazza-e $\varepsilon$-t.
+
+**Definíció - Post megfelelkezési probléma (PMP)** (6. ea, p.40)
+$D = \{\frac{u_1}{v_1},\dots,\frac{u_n}{v_n}\}$ dominókészlet ($u_i, v_i \in \Sigma^+$). Megoldás: $\frac{u_{i_1}}{v_{i_1}}\cdots\frac{u_{i_m}}{v_{i_m}}$ ($m\ge1$), ahol $u_{i_1}\cdots u_{i_m} = v_{i_1}\cdots v_{i_m}$. (Dominó többször is használható.)
+$L_{PMP} = \{\langle D\rangle \mid D$-nek van megoldása$\}$: **$\in RE$** (6. ea, p.49), **$\notin R$** ($L_u \le L_{MPMP} \le L_{PMP}$).
+
+**Tétel - CF grammatikák eldönthetetlen kérdései** (6. ea, p.100)
+$L_{ECF} = \{\langle G\rangle \mid G$ egyértelmű CF grammatika$\}$ **$\notin R$**.
+Eldönthetetlen (6. ea, p.129) CF $G_1, G_2$-re: $L(G_1)\cap L(G_2) = \emptyset$?, $L(G_1) = L(G_2)$?, $L(G_1) = \Gamma^*$?, $L(G_1) \subseteq L(G_2)$?
+
+**Tétel - Nulladrendű logika: minden eldönthető** (7. ea, p.2)
+Kielégíthető?, kielégíthetetlen?, tautológia?, $\varphi\sim_0\psi$?, $\mathcal F \models_0 \varphi$ (véges $\mathcal F$)? – mind eldönthető (ítélettábla, $2^n$ sor – nem hatékony, de véges).
+
+**Tétel - Elsőrendű logika: eldönthetetlen** (7. ea, p.12)
+$\text{ValidityPred}$, $\text{UnsatPred}$, $\text{SatPred}$, $\text{EquivPred}$, $\text{ConsPred}$ (logikailag igaz / kielégíthetetlen / kielégíthető / ekvivalens / következmény) **$\notin R$** (7. ea, p.14: $L_{PMP} \le \text{ValidityPred}$; 7. ea, p.52).
+$\text{UnsatPred} \in RE$ (7. ea, p.58, elsőrendű rezolúció), ezért **$\text{SatPred} \notin RE$**.
+*Kiegészítés:* $\varphi$ logikailag igaz ⇔ $\neg\varphi$ kielégíthetetlen, így $\text{ValidityPred} \in RE \setminus R$.
+
+### 9. Chomsky-hierarchia és R, RE
+
+**Ismétlés - Grammatikatípusok** (3. ea, p.33)
+$G = \langle N, \Sigma, P, S\rangle$. 0: nincs megkötés · 1: $u_1Au_2 \to u_1vu_2$, $v\ne\varepsilon$ (+ KES: $S\to\varepsilon$, ha $S$ nincs jobb oldalon) · 2: $A \to v$ · 3: $A \to uB$ vagy $A \to u$ ($u\in\Sigma^*$). Chomsky-hierarchia: $\mathcal L_3 \subsetneq \mathcal L_2 \subsetneq \mathcal L_1 \subsetneq \mathcal L_0$.
+
+**Kiegészítés, Definíció - Hossz-nemcsökkentő grammatika**
+Egy grammatika **hossz-nemcsökkentő**, ha minden $p \to q$ szabályára $|p| \le |q|$, azaz minden szabály jobb oldala legalább olyan hosszú, mint a bal oldala. Kivételként megengedett az $S \to \varepsilon$ szabály, ha $S$ nem szerepel egyetlen szabály jobb oldalán sem (KES). Hossz-nemcsökkentő grammatikákkal pontosan a környezetfüggő ($\mathcal L_1$) nyelvek generálhatók (7. ea, p.88).
+
+**Kiegészítés, Definíció - Chomsky-normálforma (Formális nyelvek, előző félév)**
+Egy környezetfüggetlen grammatika **Chomsky-normálformájú**, ha minden szabálya
+- $A \to BC$ ($A, B, C \in N$) vagy
+- $A \to a$ ($A \in N$, $a \in \Sigma$) alakú,
+- és esetleg $S \to \varepsilon$, ha $S$ nem szerepel szabály jobb oldalán (KES).
+
+Minden ilyen szabályra $|p| \le |q|$, ezért **minden Chomsky-normálformájú grammatika hossz-nemcsökkentő**. Korábbi vizsgán ez igaz állításként szerepelt.
+
+**Kiegészítés, Definíció - Kuroda-normálforma (Formális nyelvek, előző félév)**
+Egy 1-típusú grammatika **Kuroda-normálformájú**, ha minden szabálya
+- $A \to a$, $A \to B$, $A \to BC$ vagy $AB \to CD$ alakú ($A,B,C,D \in N$, $a \in \Sigma$),
+- és esetleg $S \to \varepsilon$ (KES-feltétellel).
+
+Korábbi vizsgán: a $G = (\{S,A,B,C\}, \{x,y,z\}, S, \{S\to AB,\ A\to AB \mid x,\ B\to CB \mid y \mid z,\ BC\to SC \mid BA\})$ grammatika **Kuroda-normálformájú** (igaz).
+- $S\to AB$, $A\to AB$, $B\to CB$: $A\to BC$ típusúak.
+- $A\to x$, $B\to y$, $B\to z$: $A\to a$ típusúak.
+- $BC\to SC$, $BC\to BA$: $AB\to CD$ típusúak.
+
+Mivel nincs $\varepsilon$-szabály, nem baj, hogy $S$ jobb oldalon is szerepel.
+
+**Tétel - $\mathcal L_0 = RE$** (7. ea, p.63)
+Minden grammatikához van $L(G)$-t felismerő NTG (és így DTG is), és minden TG-hez van $L(M)$-et generáló grammatika (7. ea, p.70; a konfigurációátmeneteket visszafelé szimulálja).
+
+**Definíció - Lineárisan korlátolt automata (LKA)** (7. ea, p.83)
+Olyan NTG, melynek $\Sigma$ bemeneti ábécéje tartalmaz két végjelet ($\triangleright$ bal, $\triangleleft$ jobb); a bemenetek $\triangleright(\Sigma\setminus\{\triangleright,\triangleleft\})^*\triangleleft$ alakúak; a végjelek nem írhatók felül, a fej nem léphet ki közülük; a fej a $\triangleright$ jobb szomszédjáról indul. (= korlátos munkaterületű NTG)
+
+**Tétel - $\mathcal L_1$ = LKA, és $\mathcal L_1 \subsetneq R$** (7. ea, p.86)
+Az 1-típusú nyelvek pontosan az LKA-val felismerhető nyelvek. LKA által felismert nyelv eldönthető (7. ea, p.98; konfigurációk száma $\le |Q|\cdot|u|\cdot|\Gamma|^{|u|}$), sőt $\mathcal L_1 \subsetneq R$ (7. ea, p.101, átlós nyelv LKA-kra).
+
+**Összefoglaló - Hierarchia** (7. ea, p.111)
+$$\mathcal L_3 \subsetneq \mathcal L_{\text{detVA}} \subsetneq \mathcal L_2 \subsetneq \mathcal L_1 \subsetneq R \subsetneq RE = \mathcal L_0$$
+| Osztály | Leíró eszközök |
+|---|---|
+| $\mathcal L_3$ | 3-típusú grammatika, DVA, NVA, reguláris kifejezés |
+| $\mathcal L_{\text{detVA}}$ | determinisztikus veremautomata |
+| $\mathcal L_2$ | 2-típusú grammatika, veremautomata |
+| $\mathcal L_1$ | 1-típusú grammatika, LKA |
+| $R$ | minden inputra megálló TG |
+| $RE = \mathcal L_0$ | DTG, NTG, 0-típusú grammatika |
+
+### 10. Időbonyolultság – P, NP, NP-teljesség
+
+**Definíció - Időbonyolultsági osztályok** (8. ea, p.5)
+- $TIME(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ időkorlátos determinisztikus TG-pel$\}$
+- $NTIME(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ időkorlátos NTG-pel$\}$
+- $P = \bigcup_{k\ge1} TIME(n^k)$, $NP = \bigcup_{k\ge1} NTIME(n^k)$
+
+$P \subseteq NP$ (tudjuk); $P \ne NP$ sejtés (Millenniumi probléma, 1M\$). $NTIME(f) \subseteq TIME(2^{O(f)})$.
+
+**Tétel - NP tanúval** (8. ea, p.16)
+$L \in NP$ ⇔ minden „igen”-példányhoz van **polinom méretű, polinom időben ellenőrizhető** tanú.
+
+**Definíció - Polinom idejű visszavezetés** (8. ea, p.19)
+$f$ **polinom időben kiszámítható**, ha van őt kiszámító polinom időkorlátos TG. $L_1 \le_p L_2$, ha van ilyen $f$, amire $w\in L_1 \iff f(w)\in L_2$ (Karp-redukció).
+**Tétel**: $L_1 \le_p L_2$ és $L_2 \in P$ ⇒ $L_1\in P$; $L_2\in NP$ ⇒ $L_1\in NP$. $\le_p$ tranzitív (8. ea, p.86).
+
+**Definíció - C-nehéz, C-teljes, NP-teljes** (8. ea, p.36)
+$L$ **C-nehéz**, ha minden $L' \in C$-re $L' \le_p L$. $L$ **C-teljes**, ha $L \in C$ és $L$ C-nehéz.
+**NP-teljes** (8. ea, p.39): $L \in NP$ és minden $L' \in NP$-re $L' \le_p L$.
+
+**Tétel - NP-teljes nyelv P-ben** (8. ea, p.41)
+Ha $L$ NP-teljes és $L \in P$, akkor $P = NP$.
+
+**Tétel - Cook–Levin** (8. ea, p.52)
+$SAT := \{\langle\varphi\rangle \mid \varphi$ kielégíthető nulladrendű KNF$\}$ **NP-teljes**. (Bizonyítás: $p(n)+1$ sor × $2p(n)+3$ oszlopos táblázat, változók $x_{i,j,s}$, $\varphi_w = \varphi_0\wedge\varphi_{start}\wedge\varphi_{move}\wedge\varphi_{accept}$, mérete $O(p^2(n))$.)
+
+**Tétel - NP-teljesség bizonyítása visszavezetéssel** (8. ea, p.93)
+Ha $L$ NP-teljes, $L \le_p L'$ és $L' \in NP$, akkor $L'$ NP-teljes.
+
+**Definíció - kKNF, kSAT** (8. ea, p.98)
+$k$KNF: KNF, amelyben minden klóz **pontosan $k$** páronként különböző alapú literál diszjunkciója. $kSAT = \{\langle\varphi\rangle \mid \varphi$ kielégíthető $k$KNF$\}$.
+Példák: 3KNF: $(x_1 \vee \neg x_2 \vee x_3)\wedge(\neg x_1 \vee x_2 \vee x_4)$; 5KNF: $(x_1\vee x_2\vee\neg x_3\vee x_4\vee x_5)\wedge(\neg x_1\vee x_2\vee x_3\vee\neg x_4\vee x_6)$.
+
+**Tétel - kSAT bonyolultsága** (8. ea, p.100)
+- **3SAT NP-teljes** ($SAT \le_p 3SAT$: rövid klózok kiegészítése új változókkal, hosszúak szétvágása láncba). *Kiegészítés*: ugyanígy $k$SAT NP-teljes minden $k\ge3$-ra.
+- **2SAT $\in P$** (8. ea, p.121): implikációs gráf $G_\varphi$ ($\ell_i\vee\ell_j$ → élek $\neg\ell_i\to\ell_j$, $\neg\ell_j\to\ell_i$); $\varphi$ kielégíthető ⇔ egyik erősen összefüggő komponens sem tartalmaz komplemens literálpárt.
+- **HORNSAT $\in P$** (8. ea, p.145): minimális modell ($I_{min}$) építése.
+
+### 11. Nevezetes NP-teljes problémák
+
+**Definíció - k-színezhetőség** (9. ea, p.2)
+Egy egyszerű, irányítatlan $G=(V,E)$ gráf **$k$-színezhető**, ha $\exists f: V\to\{1,\dots,k\}$, hogy $f(x)=f(y) \Rightarrow \{x,y\}\notin E$. $k\text{Színezés} := \{\langle G\rangle \mid G$ $k$-színezhető$\}$.
+**3Színezés NP-teljes** (9. ea, p.8, $3SAT\le_p$, ötszöges konstrukció), **2Színezés $\in P$** (9. ea, p.41, páros gráf, szélességi bejárás). $K_n$ nem $(n-1)$-színezhető.
+
+**Definíció - Klikk, független, lefogó ponthalmaz** (9. ea, p.52)
+- **Klikk**: teljes részgráf. $\text{Klikk} = \{\langle G,k\rangle \mid G$-nek van $k$ méretű klikkje$\}$.
+- **Független ponthalmaz** (9. ea, p.56): üres (élmentes) részgráf.
+- **Lefogó ponthalmaz** (9. ea, p.60): $S\subseteq V$, ami minden élt lefog ($S\cap e\ne\emptyset$ minden $e\in E$-re) – csúcsfedés.
+
+Mindhárom **NP-teljes** (9. ea, p.64): $3SAT\le_p$ Független (klózonként háromszög, komplemensek összekötve, $k=m$); Független $\le_p$ Klikk ($(G,k)\mapsto(\overline G,k)$); Független $\le_p$ Lefogó ($(G,k)\mapsto(G,|V|-k)$). Hipergráf lefogó is NP-teljes (9. ea, p.83).
+
+**Definíció - Hamilton-út, -kör és nyelveik** (9. ea, p.86)
+H-út/H-kör: a gráf minden csúcsát **pontosan egyszer** tartalmazó út/kör.
+$HÚ = \{\langle G,s,t\rangle \mid$ irányított $G$-ben van $s$-ből $t$-be H-út$\}$, $IHÚ$ (irányítatlan, $s,t$ végpontokkal), $IHK = \{\langle G\rangle \mid$ irányítatlan $G$-ben van H-kör$\}$.
+Mind **NP-teljes**: $SAT \le_p HÚ \le_p IHÚ \le_p IHK \le_p TSP$ (9. ea, p.96, 9. ea, p.117, 9. ea, p.126, 9. ea, p.133). Ha $IHK \in P$ lenne, akkor $P = NP$.
+
+**Definíció - TSP (eldöntési változat)** (9. ea, p.133)
+$TSP = \{\langle G, K\rangle \mid G$-ben (élsúlyozott, irányítatlan) van $\le K$ súlyú H-kör$\}$. NP-teljes ($IHK \le_p TSP$: súlyok 1, $K = |V|$).
+
+**Definíció - Számelméleti NP-teljes problémák** (10. ea, p.3)
+- **Diophantoszi egyenlőtlenségrendszer** $\{\langle A,b\rangle \mid Ax\le b$-nek van egész megoldása$\}$: NP-nehéz ($3SAT\le_p$), sőt NP-teljes. (Nemlineáris diophantoszi egyenletek: **eldönthetetlen**, Hilbert 10. – 10. ea, p.10)
+- **Részletösszeg** (10. ea, p.13): $\{\langle S,K\rangle \mid S$-nek van $K$ összegű részhalmaza$\}$ – NP-teljes ($3SAT \le_p$).
+- **Hátizsák** (10. ea, p.45): van-e $I$, hogy $\sum_{i\in I}a_i\le b$ és $\sum_{i\in I} p_i \ge k$ – NP-teljes (Részletösszeg $\le_p$).
+- **Partíció** (10. ea, p.54): két egyenlő összegű részre bontható-e – NP-teljes.
+- **Ládapakolás** (10. ea, p.65): $s_i \in \mathbb Q^+$ súlyok $k$ egységnyi ládába – NP-teljes (Partíció $\le_p$).
+- **Részgráfizomorfizmus** (10. ea, p.90): $G_1$ izomorf-e $G_2$ egy részgráfjával – NP-teljes ($IHK\le_p$).
+
+**Az előadáson látott polinom idejű visszavezetések (A → B: A ≤ₚ B):** SAT → 3SAT; SAT → HÚ → IHÚ → IHK → TSP; IHK → Részgráfizomorfizmus; 3SAT → 3Színezés; 3SAT → Független ponthalmaz → Klikk; Független ponthalmaz → Lefogó ponthalmaz → Hipergráf lefogó ponthalmaz; 3SAT → Részletösszeg → Hátizsák; Részletösszeg → Partíció → Ládapakolás; 3SAT → Diophantoszi egyenlőtlenségrendszer.
+
+### 12. coNP, NP ∩ coNP, NP-köztes
+
+**Definíció - NP-köztes nyelv** (10. ea, p.72)
+$L$ NP-köztes, ha $L\in NP$, $L\notin P$ és $L$ nem NP-teljes.
+**Ladner-tétel**: ha $P\ne NP$, akkor létezik NP-köztes nyelv. (Nem tudjuk, hogy léteznek-e!)
+Erős jelöltek: **Gráfizomorfizmus** (10. ea, p.76; Babai: kvázipolinomiális, QP-beli), **Prímfaktorizáció** (10. ea, p.99; RSA).
+
+**Definíció - Gráfizomorfizmus** (10. ea, p.76)
+$G_1, G_2$ izomorfak, ha van $f: V_1\to V_2$ bijekció, hogy $\{u,v\}\in E_1 \iff \{f(u),f(v)\}\in E_2$.
+
+**Definíció - coC** (10. ea, p.101)
+$coC := \{L \mid \overline{L}\in C\}$. $C$ **zárt a $\le_p$-re**, ha $L_2 \in C$, $L_1\le_p L_2$ ⇒ $L_1\in C$. Ha $C$ zárt, akkor $coC$ is.
+$P = coP$ (tudjuk); $NP = coNP$? – nyitott, sejtés: $NP \ne coNP$.
+
+**Tétel - Teljesség és komplementer** (10. ea, p.114)
+$L$ C-teljes $\iff$ $\overline L$ coC-teljes. Pl. $\overline L$ NP-teljes ⇒ $L$ coNP-teljes.
+**Unsat** és **Taut** coNP-teljesek (10. ea, p.122).
+Ha $L$ coNP-teljes és $L\in NP$, akkor $NP = coNP$ (10. ea, p.128).
+Informálisan: coNP = olyan nyelvek, amelyekbe tartozás polinom időben **cáfolható**.
+
+**Példák - NP ∩ coNP (és valójában P)** (10. ea, p.144)
+$P \subseteq NP\cap coNP$. Példák: **Összefüggő** (BFS), **Teljes párosítás** (coNP: Frobenius-tétel, 10. ea, p.152; P: magyar módszer), **Prímek** (coNP: osztó; NP: Lucas-teszt 10. ea, p.163; P: **AKS, 2002** 10. ea, p.177). Sejtés: $P \ne NP\cap coNP$.
+
+### 13. Tárbonyolultság és PSPACE
+
+**Definíció - Offline Turing-gép** (11. ea, p.7)
+Olyan TG, melynek az **első szalagja csak olvasható** (bemeneti szalag), a többi írható (munkaszalagok). $k$ munkaszalaggal: $\delta: (Q\setminus\{q_i,q_n\})\times\Gamma^{k+1} \to Q\times\Gamma^k\times\{L,S,R\}^{k+1}$. Minden TG-hez van ekvivalens OTG.
+**NOTG** (11. ea, p.12): nemdeterminisztikus OTG. **Számító OTG**: legalább 2 szalag, az első csak olvasható, az **utolsó csak írható** (kimeneti szalag).
+
+**Definíció - Többlet tárigény** (11. ea, p.15)
+Azon cellák száma, amelyeken a működés során valamelyik **munkaszalag** feje járt. $f(n)$ többlet tárkorlátos, ha minden $u$-ra legfeljebb $f(|u|)$. NOTG-nél: a legnagyobb többlet tárigényű számítás számít.
+
+**Definíció - Tárbonyolultsági osztályok** (11. ea, p.22)
+- $SPACE(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ többlet tárkorlátos determinisztikus offline TG-pel$\}$
+- $NSPACE(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ többlet tárkorlátos nemdeterminisztikus offline TG-pel$\}$
+- $PSPACE = \bigcup_k SPACE(n^k)$, $NPSPACE = \bigcup_k NSPACE(n^k)$, $L = SPACE(\log n)$, $NL = NSPACE(\log n)$.
+
+**Tétel - Elér** (11. ea, p.29)
+$\text{Elér} = \{\langle G,s,t\rangle \mid G$ irányított gráfban van $s$-ből $t$-be út$\}$.
+$\text{Elér}\in TIME(n^2)$, $\text{Elér}\in SPACE(\log^2 n)$ (rekurzió $ÚT(x,y,i)$: van-e $\le 2^i$ hosszú út), $\text{Elér}\in NL$ (11. ea, p.61), és **NL-teljes** a log. táras visszavezetésre (11. ea, p.82).
+Konfigurációs gráf (11. ea, p.43): csúcsai $M$ konfigurációi, $(C,C')$ él ⇔ $C\vdash C'$ – „elérhetőségi módszer”.
+
+**Tétel - Savitch** (11. ea, p.45)
+Ha $f(n)\ge\log n$, akkor $NSPACE(f(n)) \subseteq SPACE(f^2(n))$.
+Következmény (11. ea, p.54): **PSPACE = NPSPACE**, vagyis polinom tárral a nemdeterminizmus nem ad többet. Továbbá $NL \subseteq P$.
+
+**Definíció - Log. táras visszavezetés, NL-teljesség** (11. ea, p.70)
+$L_1\le_\ell L_2$, ha $L_1\le L_2$ és a függvény log. többlet tárkorlátos determinisztikus OTG-pel kiszámítható. $L$ zárt $\le_\ell$-re; ha egy NL-teljes nyelv $L$-beli, akkor $L = NL$.
+**Immerman–Szelepcsényi** (11. ea, p.93): $NL = coNL$.
+
+**Tétel - Hierarchia-tétel** (11. ea, p.94)
+(I) $NL \subsetneq PSPACE$ és $P \subsetneq EXPTIME$ ($EXPTIME = \bigcup_k TIME(2^{n^k})$).
+(II) $L \subseteq NL = coNL \subseteq P \subseteq NP \subseteq NPSPACE = PSPACE \subseteq EXPTIME$.
+Sejtés: minden tartalmazás valódi.
+
+**Definíció - TKBF, QSAT** (12. ea, p.6)
+**Teljesen kvantifikált Boole-formula**: minden ítéletváltozó kvantorral kötött, és a formula elején állnak a kvantorok, utána kvantormentes ítéletlogikai formula. (Zárt, igazságértéke kiértékeléstől független.)
+$\text{Qsat} = \{\langle\varphi\rangle \mid \varphi$ igaz TKBF$\}$ – **PSPACE-teljes** (12. ea, p.15, polinom idejű visszavezetésre).
+
+**Definíció - Földrajzi játék és további PSPACE-teljes problémák** (12. ea, p.64)
+Irányított $G$, kezdőcsúcs $p$; felváltva jelölnek meg új csúcsot az utolsóból elérhetők közül; aki nem tud lépni, veszít. $\{\langle G,p\rangle \mid$ az 1. játékosnak nyerő stratégiája van$\}$ **PSPACE-teljes** (12. ea, p.81).
+Szintén PSPACE-teljes: **1-típusú szóprobléma** (12. ea, p.113), $n\times n$-es go legfeljebb $n^2$ lépésig (lépéskorlát nélkül EXPTIME-teljes), **Helyben elfogadás** (12. ea, p.118).
+
+### 14. Definíció- és tételkimondó lista (3. rész)
+
+**Saját, Ellenőrzőlista - Ezeket tudd hibátlanul leírni**
+A minta alapján a kérdések jellemzően: *formális definíció + 1-2 kapcsolódó tétel kimondása*. Mindegyiknél a fenti callout a „mintamegoldás”.
+- Turing-gép (egyszalagos), $k$-szalagos TG, **NTG** – komponensekkel és $\delta$ típusával (5.)
+- Konfiguráció, kezdő/elfogadó/elutasító konfiguráció, $\vdash$, $\vdash^*$, $L(M)$ (4.)
+- Felismerhető / eldönthető nyelv, $R$, $RE$
+- NTG számítási fája, NTG-vel eldöntés, NTG időkorlát
+- $O$, $\Omega$, $\Theta$ (3.)
+- Kiszámító TG, kiszámítható szófüggvény, visszavezetés ($\le$), polinom idejű visszavezetés ($\le_p$)
+- $L_{\text{átló}}$, $L_u$, $L_h$ definíciója + státuszuk (7.)
+- Rice-tétel (tulajdonság, triviális, $L_{\mathcal P}$)
+- PMP (dominókészlet, megoldás, $L_{PMP}$)
+- LKA, Chomsky-hierarchia és R/RE kapcsolata
+- Logikailag igaz formula, ValidityPred + tétele; nulladrendű szemantikus fogalmak
+- Literál, klóz, KNF, $k$KNF, $k$SAT + tételek (3SAT NP-teljes, 2SAT ∈ P)
+- TIME, NTIME, P, NP; NP-nehéz, NP-teljes; Cook–Levin
+- k-színezhetőség, kSzínezés + tételek; Hamilton-kör, IHK + tétel; „ha IHK ∈ P, akkor P = NP”
+- NP és coNP; elégséges feltétel $\overline L$ coNP-teljességére ($L$ NP-teljes); coNP-teljes példa (Unsat, Taut)
+- SPACE, NSPACE, PSPACE, NPSPACE, L, NL; Savitch-tétel; PSPACE = NPSPACE
+- Elér + tárbonyolultsági tétele ($SPACE(\log^2 n)$), időben $TIME(n^2)$
+- Számosság (megszámlálhatóan végtelen, kontinuum), Cantor-tétel
+
+### 15. A mintavizsga kidolgozva
+
+Forrás: a mintavizsga (Vizsga.pdf) (oldalanként különböző mintavizsgák; a bejelölések **nem hivatalosak**, néhol hibásak – lásd a ⚠️ sorokat).
+
+#### 15.1 Igaz/hamis (1. feladat)
+
+**Mintavizsga – 20 állítás válaszokkal** (Vizsga, p.1)
+
+| # | Állítás | Válasz | Miért |
+|---|---|---|---|
+| 1 | $(\neg x\wedge y)\vee(x\wedge\neg y\wedge z)$ KNF | **H** | ez DNF (fő összekötő $\vee$, tagjai konjunkciók) |
+| 2 | $p$ 2-aritású predikátum ⇒ $p(x,p(y,x))$ formula | **H** | predikátum nem lehet argumentum |
+| 3 | $10\log_2 n=\Theta(\log_3 n)$ | **I** | logaritmusok alapja csak konstans szorzó |
+| 4 | NTG-nél $\lvert\delta(q,a)\rvert\ge1$ minden nem megállási $q$-ra | **H** | lehet 0 is (elakadás) |
+| 5 | Minden NTG-hez van ekvivalens DTG | **I** | szélességi bejárás, $2^{O(f)}$ |
+| 6 | $\mathcal P(\{0,1\}^*)$ kontinuum számosságú | **I** | karakterisztikus sorozatok |
+| 7 | Veremautomatával felismerhető ⇒ TG-pel is | **I** | $\mathcal L_2\subseteq RE$ |
+| 8 | LKA-val eldönthető ⇒ 0-típusú grammatikával generálható | **I** | $\mathcal L_1\subseteq\mathcal L_0$ |
+| 9 | $p<q<r$, shortlexben $qqpqp$ előbb van, mint $qrrp$ | **H** | rövidebb van elöl: $qrrp$ (4) < $qqpqp$ (5) |
+| 10 | $L\in RE$ és $L\le L'$ ⇒ $L'\in RE$ | **H** | rossz irány |
+| 11 | $L$ NP-teljes ⇒ minden NP-beli nyelv visszavezethető rá | **I** | definíció |
+| 12 | 4-színezhető ⇒ 7-színezhető | **I** | több szín nem árt |
+| 13 | 10 csúcs, van 6-os klikk ⇒ minden lefogó $\ge5$ | **I** | lefogó komplementere független, a klikkből max. 1 csúcs lehet benne |
+| 14 | IHK-t polinom időben eldöntő DTG ⇒ 1M\$ | **I** | IHK NP-teljes ⇒ $P=NP$ |
+| 15 | Részgráfizomorfizmus eldönthetetlen | **H** | NP-teljes, tehát eldönthető |
+| 16 | TSP NP-teljes | **I** | |
+| 17 | Tudjuk, hogy léteznek NP-köztes nyelvek | **H** | csak ha $P\ne NP$ (Ladner) |
+| 18 | $\overline L$ NP-teljes ⇒ $L$ coNP-teljes | **I** | C-teljes ⇔ komplementer coC-teljes |
+| 19 | Minden $f$-re $SPACE(f(n))\subseteq TIME(f(n))$ | **H** | fordítva igaz; tárral exp. idő is járhat |
+| 20 | Offline TG nem írhatja át az első szalagját | **I** | definíció |
+
+**és p.4 További állítások** (Vizsga, p.2)
+
+| Állítás | Válasz | Miért |
+|---|---|---|
+| $x\to y\to z\sim_0(x\to y)\to z$ | **H** | jobbra zárójelez; $x=y=z=h$: bal oldal $i$, jobb $h$ |
+| $f$ 2-aritású függvényszimbólum ⇒ $\forall x f(x,y)$ formula | **H** | $f(x,y)$ term |
+| $\lim f/g=2/3$ (p.2), illetve $=7/4$ (p.4) ⇒ $f=\Omega(g)$ | **I** | pozitív konstans határérték ⇒ $\Theta$ |
+| NTG-nek $u$-n van nem termináló és elfogadó számítása is ⇒ $u\notin L(M)$ | **H** | egy elfogadó elég ⇒ $u\in L(M)$ |
+| NTG-nek $u$-n van nem termináló számítása ⇒ $u\notin L(M)$ | **H** | ugyanaz |
+| $A\subsetneq B$ ⇒ $\lvert B\rvert>\lvert A\rvert$ | **H** | $\mathbb N\subsetneq\mathbb Z$ |
+| $RE\subseteq R$ | **H** | $L_u\in RE\setminus R$ |
+| $L\notin R$, $L\le L'$ ⇒ $L'\notin R$ | **I** | |
+| LKA-val eldönthető ⇒ környezetfüggő | **I** | $\mathcal L_1$ = LKA |
+| $\overline{L_h}$ TG-pel felismerhető | **H** | $L_h\in RE\setminus R$ ⇒ $\overline{L_h}\notin RE$ |
+| 10 csúcs, van 6-os független ⇒ minden lefogó $\ge4$ | **H** ⚠️ | a mintán I van bejelölve, de pl. a 10 csúcsú üres gráfban $\emptyset$ is lefogó; a 6-os független halmazból csak az következik, hogy *van* $\le4$ elemű lefogó |
+| Részletösszeg polinomiális DTG-vel ⇒ minden NP-belihez van | **I** | NP-teljes ⇒ $P=NP$ |
+| Minden NP-teljes nyelv eldönthető DTG-pel | **I** | $NP\subseteq EXPTIME$ |
+| Tudjuk, hogy $P\subseteq NP$ | **I** | |
+| Tudjuk, hogy Gráfizomorfizmus NP-teljes | **H** | NP-köztes jelölt |
+| $coNP=\overline{NP}$ | **H** | coNP $=\{L\mid\overline L\in NP\}$ |
+| Offline TG nem írhat az 1. szalagjára | **I** | |
+| $5n^2+3n+7=O((4/5)^n)$ | **H** | $(4/5)^n\to0$ |
+| 4-színezhető ⇒ 3-színezhető | **H** | $K_4$ |
+| PRÍMEK $\in$ coNP | **I** | sőt $\in P$ |
+| $f(n)\ge\log n$ ⇒ $NSPACE(f)\subseteq SPACE(f^2)$ | **I** | Savitch |
+
+**További állítások (3. változat)** (Vizsga, p.3)
+
+| Állítás | Válasz | Miért |
+|---|---|---|
+| Minden Chomsky-normálformájú grammatika hossz-nemcsökkentő | **I** | $A\to BC$, $A\to a$, ($S\to\varepsilon$ csak KES-ként), lásd 9. |
+| $S\to AB$, $A\to AB\mid x$, $B\to CB\mid y\mid z$, $BC\to SC\mid BA$ Kuroda-normálformájú | **I** | minden szabály $A\to a$, $A\to BC$ vagy $AB\to CD$ alakú |
+| $\mathcal F\models_0\varphi$ ⇔ $\mathcal F\cup\{\varphi\}$ kielégíthető | **H** | helyesen: $\mathcal F\cup\{\neg\varphi\}$ kielégíthetetlen |
+| $\forall x\exists yP(x,y)\to Q(x)$ zárt | **H** | kvantor csak $P$-re hat, $Q(x)$-ben $x$ szabad |
+| DTG az $1101$-en elérte a $01q_i\sqcup x01$ konfigurációt ⇒ $1101\in L(M)$ | **I** ⚠️ | $q_i$ az elfogadó állapot, ez elfogadó konfiguráció (a mintán H van jelölve – szerintem hibásan) |
+| Minden Turing-felismerhető nyelv eldönthető | **H** | $L_u$ |
+| NTG akkor fogad el, ha minden számítása elfogadó | **H** | elég egy |
+| $O(f)$ idejű NTG-hez van $O(f^2)$ idejű DTG | **H** | csak $2^{O(f)}$ ismert |
+| RE zárt a komplementerre | **H** | |
+| $L_1\le L_2$, $L_2\in R$ ⇒ $L_1\in R$ | **I** | |
+| Ítéletkalkulusban eldönthető, hogy $\varphi\sim_0\psi$ | **I** | ítélettábla |
+| $TIME(f)\subseteq NTIME(f)$ | **I** | DTG speciális NTG |
+| 2-Színezés NP-teljes | **H** | $\in P$ |
+| Részletösszeg polinom időben visszavezethető 3SAT-ra | **I** | mindkettő NP-teljes |
+| Szófüggvényt kiszámító offline TG-nek legfeljebb 3 szalagja van | **H** | nincs felső korlát |
+
+#### 15.2 Rövid kérdések (2. feladat)
+
+**(a) $f$-nek $g$ aszimptotikus felső korlátja** (Vizsga, p.5)
+Létezik $c>0$ és $N\in\mathbb N$, hogy $f(n)\le c\cdot g(n)$ minden $n\ge N$-re. (Ha $f=\log_4 n$, $g=2\log_2 n$: $f=O(g)$ **és** $g=O(f)$ is, mert a hányados határértéke pozitív konstans – p.8.)
+
+**(b) Egyszalagos DTG állapotátmenet-függvénye**
+$\delta: (Q\setminus\{q_i,q_n\})\times\Gamma \to Q\times\Gamma\times\{L,S,R\}$, a teljes értelmezési tartományon definiálva.
+
+**(c) NTG-re $q_0abbab\vdash^* a\sqcup q_n\sqcup ba$. Következik-e, hogy $abbab\notin L(M)$?**
+**Nem.** Ez csak egy elutasító számítás; NTG-nek lehet másik, elfogadó számítása is, és az elfogadáshoz egyetlen elfogadó számítás elég.
+
+**(d) $L_{\text{átló}}$ formálisan; $L_{\text{átló}}\in R$?**
+$L_{\text{átló}}=\{w_i\mid w_i\notin L(M_i)\}$. **Nem** – még RE-ben sincs ($L_{\text{átló}}\notin RE$), így $R$-ben sem.
+
+**(e) Egyszalagos DTG nem áll meg egy bemeneten (konfigurációkkal)**
+A $q_0u\sqcup$ kezdőkonfigurációból induló $C_0\vdash C_1\vdash C_2\vdash\dots$ konfigurációsorozat végtelen, azaz nincs olyan $t$, hogy $q_0u\sqcup\vdash^t C$ és $C$ megállási (elfogadó vagy elutasító) konfiguráció.
+
+**(f) Tétel NP-teljesség öröklésére**
+Ha $L$ NP-teljes, $L\le_p L'$ és $L'\in NP$, akkor $L'$ NP-teljes.
+
+**(g) IHK és a tanult tétel**
+$IHK=\{\langle G\rangle\mid$ a $G$ irányítatlan gráfban van Hamilton-kör$\}$; IHK **NP-teljes**. (Ha $IHK\in P$, akkor $P=NP$.)
+
+**(h) 3-színezhető-e a gráf?**
+**Nem**, mert tartalmaz 4-klikket ($K_4$), annak kiszínezéséhez legalább 4 szín kell. (Általános recept: keress $K_4$-et vagy páratlan kerékgráfot; ha nincs, próbálj színezni.)
+
+**(i) NP és coNP**
+$NP=\bigcup_{k\ge1}NTIME(n^k)$, ahol $NTIME(f(n))=\{L\mid L$ eldönthető $O(f(n))$ időkorlátos NTG-pel$\}$; $coNP=\{L\mid\overline L\in NP\}$.
+⚠️ A mintán a kézírásos válasz („ha minden $L'\in NP$ esetén $L'\le_p L$”) az NP-*nehézség* definíciója, nem az NP-é!
+
+**(j) ELÉR és determinisztikus tárbonyolultsága**
+$\text{Elér}=\{\langle G,s,t\rangle\mid G$ irányított gráfban van $s$-ből $t$-be út$\}$; **$\text{Elér}\in SPACE(\log^2 n)$**. (A $TIME(n^2)$ az *idő*bonyolultsági tétel – a kérdés tárra vonatkozik!)
+
+**További gyakori rövid kérdések** (Vizsga, p.8–10)
+- **NTG számítási fája**: gyökeres fa, csúcsai konfigurációk, gyökér $q_0u\sqcup$, $C$ gyerekei pontosan $\{C'\mid C\vdash C'\}$.
+- **$L_h$** $=\{\langle M,w\rangle\mid M$ megáll $w$-n$\}$: $L_h\notin R$, $L_h\in RE$.
+- **Hamilton-kör**: $G$ összes csúcsát pontosan egyszer tartalmazó kör. Ha IHK $\in P$ lenne ⇒ $P=NP$.
+- **Elégséges feltétel $\overline L$ coNP-teljességére**: $L$ NP-teljes. Példa coNP-teljesre: $\text{Unsat}$, $\text{Taut}$.
+
+#### 15.3 Definíciók, tételek (3. feladat)
+
+**(a) Egyszalagos NTG formálisan** (Vizsga, p.7)
+Lásd NTG definíció. Kulcs: rendezett **hetes**, és $\delta: (Q\setminus\{q_i,q_n\})\times\Gamma\to\mathcal P(Q\times\Gamma\times\{L,S,R\})$.
+
+**(b) Kiszámítás, kiszámítható szófüggvény, visszavezetés**
+Lásd 7. – a gép minden $u$-ra **megáll**, és $f(u)$ az **utolsó** szalagon olvasható.
+
+**(c) kKNF, példa 3KNF és 5KNF, kSAT, tételek**
+Lásd 10.: 3SAT NP-teljes, 2SAT ∈ P. ⚠️ A mintán a kézírásos 2KNF/kKNF-definíció pontatlan – minden klózban **pontosan $k$** különböző alapú literál kell.
+
+**(d) SPACE, NSPACE, Savitch, következmény**
+Lásd 13.: többlet tárkorlátos **offline** TG-pel; Savitch: $f\ge\log n$ ⇒ $NSPACE(f)\subseteq SPACE(f^2)$; következmény: $PSPACE=NPSPACE$.
+
+**Logikailag igaz formula, példa, ValidityPred, tétel** (Vizsga, p.10)
+(a) minden $\mathcal I,\kappa$-ra $|\varphi|^{\mathcal I,\kappa}=i$, jelölés $\models\varphi$. (b) pl. $\forall x P(x)\to P(c)$ vagy $\forall x(P(x)\vee\neg P(x))$. ⚠️ A mintán szereplő „$\exists x\in\mathbb N: P(x)$, $P(x)=x$ prím” **nem** logikailag igaz (interpretációfüggő, csak egy konkrét interpretációban igaz). (c) $\text{ValidityPred}=\{\langle\varphi\rangle\mid\varphi$ logikailag igaz elsőrendű formula$\}$. (d) $\text{ValidityPred}\notin R$.
+
+#### 15.4 A korábbi vizsgák kérdésbankja (razak1989)
+
+**Forrás - Mi ez a kérdésbank?**
+Egy korábbi vizsgázó összegyűjtötte a korábban feltett igaz/hamis kérdéseket: [razak1989.github.io/Szamelm2](https://razak1989.github.io/Szamelm2/). A 69 kérdés pontosan a a mintavizsga (Vizsga.pdf) négy lapjának igaz/hamis feladata: 1. lap 20, 2. lap 14, 3. lap 15, 4. lap (elővizsga) 11 kérdés, a 2. lappal közös kérdések nélkül.
+Mindegyik benne van a [kvízoldal](https://daavid-codes.github.io/szamelm2-igaz-hamis/) „Korábbi vizsgák” módjában, eredeti lapsorrendben, a ★ szűrővel pedig gyakorlásnál is kérhetők. A válaszok és indoklások a 15.1 táblázataiban vannak, az elmélet témakörönként lent.
+A 4. lap (elővizsga) ponthatárai eltértek: 0–23 elégtelen · 24–31 elégséges · 32–39 közepes · 40–47 jó · 48–60 jeles (Vizsga, p.4).
+
+**Saját, Eltérések - Ahol a kérdésbank eltér az eredeti laptól vagy a helyes választól**
+Az eredeti PDF-lapokkal összevetve:
+
+| Kérdés (a bank szövegével) | Bank | Helyes | Miért |
+|------------|--|--|--------------|
+| Minden $f$-re $SPACE(f(n)) \subseteq TIME(f(n))$ (1. lap) | I | **H** | A lapon is H van jelölve. Tárral $2^{O(f)}$ idő is járhat: pl. $SPACE(\log n)$-ben vannak az egész inputot olvasó nyelvek, erre $\log n$ idő nem elég. |
+| Minden LKA-val eldönthető nyelv **környezetfüggetlen** (4. lap) | I | **H** | A lapon „környezetfüggő” áll, úgy igaz. „Környezetfüggetlen”-nel hamis, pl. $\{a^nb^nc^n\}$ miatt. |
+| 10 csúcs, 6-os független halmaz ⇒ minden lefogó $\ge 4$ (2., 4. lap) | I | **H** ⚠️ | Ellenpélda: élmentes gráf ($\emptyset$ lefogó) vagy 9 levelű csillag. Csak az következik, hogy **van** $\le 4$ elemű lefogó. |
+| DTG az $1101$-en elérte a $01q_i\sqcup x01$ konfigurációt ⇒ $1101 \in L(M)$ (3. lap) | H | **I** ⚠️ | $q_i$ az elfogadó állapot, ez elfogadó konfiguráció. |
+| Ha $L$ NP-teljes, akkor $L$ coNP-teljes (1. lap) | H | – | A lapon $\overline L$ áll: „Ha $\overline L$ NP-teljes, akkor $L$ coNP-teljes” – ez **I**. |
+| $coNP = NP$ (4. lap) | H | **H** | A lapon $coNP = \overline{NP}$ áll, az is H. $coNP = NP$ nyitott kérdés, nem állíthatjuk. |
+| $V^*$ **lexikografikus** rendezésében $qqpqp$ előbb van, mint $qrrp$ (1. lap) | H | **H** | A lapon **hossz**-lexikografikus áll: előbb a rövidebb szó jön. |
+| $p(x,y,x)$ elsőrendű formula, $p$ 2-aritású (1. lap) | H | **H** | A lapon $p(x,p(y,x))$ áll; mindkettő hamis. |
+| $L_k$ komplementere felismerhető (4. lap) | H | **H** | A lapon $L_h$ (megállási probléma) áll. |
+
+⚠️ = a lapon bejelölt válasz is eltér attól, amit az előadásanyag alapján helyesnek tartok.
+
+**Saját, Térkép - Melyik kérdéshez hol az elmélet**
+
+| Kérdéscsoport a bankban | Elmélet a jegyzetben |
+|---|---|
+| KNF/DNF, $\sim_0$, $\models_0$, ítéletlogikai eldönthetőség | 1., 8. |
+| $p(\dots)$, $\forall x f(x,y)$, zárt formula | 2. |
+| $\Theta(\log)$, $O((4/5)^n)$, határérték ⇒ $\Omega$ | 3. |
+| NTG $\delta$-ja, elfogadás, NTG→DTG, $O(f^2)$, shortlex, konfiguráció | 4., 5. |
+| hatványhalmaz, valódi részhalmaz számossága | 6. |
+| RE, R, $\le$ iránya, $L_h$, komplementer, felismerhető ≠ eldönthető | 7. |
+| veremautomata, LKA, 0-típus, Chomsky- és Kuroda-normálforma | 9. |
+| NP-teljes, $P \subseteq NP$, $TIME \subseteq NTIME$, Részletösszeg, IHK, TSP, 2Színezés, színezhetőség, klikk/lefogó/független | 10., 11. |
+| NP-köztes, Gráfizomorfizmus, coNP, $\overline L$ NP-teljes, PRÍMEK | 12. |
+| offline TG, $SPACE$ vs. $TIME$, Savitch | 13. |
+
+### 16. Korábbi vizsga: dec. 19., C szakirány
+
+**Beszámoló, Formátum - Miben tért el ez a vizsga a mintától**
+Egy hallgatói beszámoló szerint: kb. **4 definíciós kérdés**, **sok igaz/hamis**, és **2 nagy, egyenként kb. 3 részes kérdés**. Volt még legfeljebb 2 olyan definíció, ami a diákban nem szerepelt.
+Lent minden elhangzott kérdés teljes, önállóan leírható válasza szerepel. Ahol a beszámolóban szereplő saját tipp pontatlan, ⚠️ jelzi.
+
+**Saját, Ellenőrzőlista - A dec. 19-i kérdések**
+- $k$-szalagos determinisztikus TG, átmenetfüggvénnyel (16.1)
+- $k$ szalag szimulálása egy szalaggal: tétel az időigénnyel (16.1)
+- $|A| = |B|$ definíciója, Cantor–Bernstein–Schröder, megszámlálhatóan végtelen, kontinuum (16.2)
+- Számosságok: $\{0,1\}^*$, $\{0,1\}$ feletti nyelvek, NP-beli nyelvek (16.2)
+- coC, coNP-teljesség, coNP-teljes példa (TAUT/UNSAT), „ismert, hogy egyenlő” / „nem tudjuk” (16.3)
+- Hamilton-út/-kör (mind a 4 változat), HÚ, TSP + tételeik, HÚ $\le_p$ TSP? (16.4)
+- Független ponthalmaz + 3 méretű keresése egy adott gráfban (16.5)
+- P és NP (16.6)
+- Literál, DNF, rezolvens, ValidityPred (16.7)
+- Savitch-tétel (16.8)
+- Gráfizomorfizmus + bonyolultsági tétele (16.9)
+- Az NP-teljesség „öröklődéséről” szóló tétel (16.10)
+
+#### 16.1 Turing-gépek
+
+**Definíció - $k$-szalagos determinisztikus Turing-gép** (4. ea, p.7)
+Adott $k \ge 1$. A $k$-szalagos TG egy $M = (Q, \Sigma, \Gamma, \delta, q_0, q_i, q_n)$ rendezett hetes, ahol
+- $Q$ az állapotok véges, nemüres halmaza;
+- $q_0, q_i, q_n \in Q$: kezdő-, elfogadó- és elutasító állapot;
+- $\Sigma$ és $\Gamma$ ábécék (bemenő jelek, szalagszimbólumok), $\Sigma \subseteq \Gamma$, $\sqcup \in \Gamma \setminus \Sigma$;
+- $\delta: (Q\setminus\{q_i,q_n\}) \times \Gamma^k \to Q \times \Gamma^k \times \{L,S,R\}^k$ az átmenetfüggvény, a teljes $(Q\setminus\{q_i,q_n\})\times\Gamma^k$-n értelmezett.
+
+Működés: egy ütemben minden fej egyszerre olvas, a $\delta$ szerint mindegyik ír és lép, egymástól **független irányba**. Konfiguráció (4. ea, p.8): $(q, u_1, v_1, \dots, u_k, v_k)$, $v_j \ne \varepsilon$. Kezdőkonfiguráció: $(q_0, \varepsilon, u\sqcup, \varepsilon, \sqcup, \dots, \varepsilon, \sqcup)$, vagyis az input az 1. szalagon van, a többi szalag üres. A felismert nyelv és az időigény ugyanúgy definiált, mint egy szalagnál (1 lépés = 1 ütem).
+
+**Tétel - $k$-szalagos TG szimulálása egyszalagossal** (4. ea, p.34)
+Két TG **ekvivalens**, ha ugyanazt a nyelvet ismerik fel.
+Minden $M$ $k$-szalagos TG-hez megadható vele ekvivalens $M'$ egyszalagos TG. Továbbá, ha $M$ legalább lineáris időigényű $f(n)$ időkorlátos gép (azaz $f(n) = \Omega(n)$), akkor $M'$ **$O(f(n)^2)$ időkorlátos**.
+
+Bizonyítás vázlata (4. ea, p.37, 4. ea, p.43):
+- $M'$ egy szalagon tárolja a $k$ szalag tartalmát, $\#$-ekkel elválasztva; a fejek helyét kalapos betű jelöli: $\#\, a\hat b\, b\, a \,\#\, b\, c\, c \,\#\, 0\, 1\, \hat 0\, 1\, \#$.
+- $M$ egy lépésének szimulálása: (1) végigmegy a szalagon, és az állapotában eltárolja a $k$ kalapos betűt; (2) még egyszer végigmegy, és $\delta$ szerint frissít; (3) ha valamelyik szalagrész nő, a mögötte lévő tartalmat egy cellával jobbra tolja.
+- Egy lépés szimulálása $O(\text{felhasznált tár})$ lépés, a tár lépésenként $O(1)$-gyel nő (legfeljebb $k$ beszúrás), kezdetben $\Theta(n)$. Így $f(n)$ lépés után a szalag $O(n + f(n))$ hosszú, egy lépés szimulálása $O(n+f(n))$.
+- Összesen $f(n) \cdot O(n + f(n))$, ami **$O(f(n)^2)$, ha $f(n) = \Omega(n)$** (ezért kell a feltétel).
+
+**Saját, Ne keverd össze - Három szimulációs tétel**
+
+| Mit mivel | Ár |
+|---|---|
+| $k$ szalag → 1 szalag | $O(f(n)^2)$ idő, ha $f = \Omega(n)$ |
+| NTG → DTG | $2^{O(f(n))}$ idő |
+| kétirányú szalag → egyirányú | ekvivalens TG van (a tétel nem mond időt) |
+
+#### 16.2 Számosság
+
+**Definíció - Számosságok egyenlősége és összehasonlítása** (5. ea, p.8)
+- $A$ és $B$ halmazoknak **megegyezik a számossága** ($|A| = |B|$), ha létezik bijekció $A$ és $B$ között.
+- $|A| \ge |B|$, ha létezik injekció $B$-ből $A$-ba.
+- $|A| > |B|$, ha létezik injekció $B$-ből $A$-ba, de bijekció nem létezik.
+
+**Tétel - Cantor–Bernstein–Schröder** (5. ea, p.8)
+Ha létezik injekció $A$-ból $B$-be és $B$-ből $A$-ba is, akkor létezik bijekció $A$ és $B$ között. Azaz ha $|A| \le |B|$ és $|A| \ge |B|$, akkor $|A| = |B|$.
+
+**Definíció - Megszámlálhatóan végtelen, kontinuum** (5. ea, p.19)
+- $A$ **megszámlálhatóan végtelen** számosságú, ha létezik bijekció $A$ és $\mathbb N$ között (elemei megindexelhetők a természetes számokkal).
+- $A$ **megszámlálható**, ha véges vagy megszámlálhatóan végtelen.
+- $A$ **kontinuum** számosságú (5. ea, p.23), ha létezik bijekció $A$ és $\mathbb R$ között.
+
+**Tétel - Nevezetes számosságok $\{0,1\}$ felett** (5. ea, p.28)
+
+| Halmaz | Számosság | Miért |
+|---|---|---|
+| a $\{0,1\}$ ábécé | **2** (véges) | két betű |
+| $\{0,1\}^*$ (a szavak) | **megszámlálhatóan végtelen** | a hossz-lexikografikus felsorolás bijekció $\mathbb N$-nel |
+| a $\{0,1\}$ feletti nyelvek, $\mathcal P(\{0,1\}^*)$ | **kontinuum** | nyelv ↔ karakterisztikus sorozat, $\lvert\{0,1\}^{\mathbb N}\rvert = \lvert\mathbb R\rvert$ (5. ea, p.46) |
+| a $\{0,1\}$ feletti **NP-beli** nyelvek | **megszámlálhatóan végtelen** | lásd lent |
+| a Turing-gépek (kódjaik) | megszámlálhatóan végtelen | a kódolás injekció $\{0,1\}^*$-ba |
+
+⚠️ Ha a kérdés „a $\{0,1\}$ ábécé számossága”, az 2. A beszámolóban szereplő „megszámlálható végtelen” a $\{0,1\}^*$ **szavakra** igaz.
+
+**Kiegészítés, Indoklás - Miért megszámlálhatóan végtelen az NP-beli nyelvek halmaza?**
+- **Legfeljebb megszámlálható:** minden NP-beli nyelvet eldönt valamelyik (polinom időkorlátos) NTG, és egy gép egyetlen nyelvet ismer fel. A TG-ek megszámlálhatóan sokan vannak, így az NP-beli nyelvekből sincs több.
+- **Végtelen:** minden egyelemű $\{w\}$ ($w \in \{0,1\}^*$) nyelv P-beli, így NP-beli is, és ebből végtelen sok van.
+- Ugyanez az érvelés igaz P-re, R-re, RE-re, PSPACE-re… bármely gépekkel definiált osztályra. A beszámolóban szereplő tipp tehát helyes, ezzel az indoklással.
+
+#### 16.3 co-osztályok
+
+**Definíció - coC** (10. ea, p.101)
+Ha $C$ egy bonyolultsági osztály, akkor $coC := \{L \mid \overline{L} \in C\}$, ahol $\overline L = \Sigma^* \setminus L$.
+(Ha $C$ zárt a polinom idejű visszavezetésre, akkor $coC$ is.)
+
+**Definíció - coNP-teljesség** (10. ea, p.114)
+$L$ **coNP-nehéz**, ha minden $L' \in coNP$ esetén $L' \le_p L$.
+$L$ **coNP-teljes**, ha $L \in coNP$ és $L$ coNP-nehéz.
+**Tétel:** $L$ C-teljes $\iff$ $\overline L$ coC-teljes. Speciálisan: $L$ coNP-teljes $\iff$ $\overline L$ NP-teljes.
+
+**Példa - coNP-teljes nyelvek: TAUT és UNSAT** (10. ea, p.122)
+- $\text{Taut} := \{\langle\varphi\rangle \mid \varphi$ nulladrendű formula és tautológia$\}$
+- $\text{Unsat} := \{\langle\varphi\rangle \mid \varphi$ kielégíthetetlen nulladrendű formula$\}$
+
+**Tétel:** Unsat és Taut coNP-teljesek. (Unsat komplementere a kielégíthető formulák nyelve, ami NP-teljes; $\text{Unsat} \le_p \text{Taut}$ a $\varphi \mapsto \neg\varphi$ visszavezetéssel.)
+Szemléletesen: coNP-be tartozni polinom időben **cáfolható**. Pl. egy $\varphi$-t hamisra értékelő interpretáció cáfolja, hogy $\varphi$ tautológia.
+
+**Tétel - Mely osztályokról tudjuk, hogy egyenlők a co-változatukkal?** (10. ea, p.110)
+**Tudjuk, hogy egyenlő:**
+- **$P = coP$**: az $L$-et polinom időben eldöntő DTG $q_i$ és $q_n$ állapotát felcserélve $\overline L$-t eldöntő polinom idejű DTG-t kapunk.
+- **$NL = coNL$**: Immerman–Szelepcsényi-tétel (11. ea, p.93).
+- *Kiegészítés:* $R = coR$ (5. ea, p.105), és ugyanígy minden determinisztikus géppel definiált osztály, pl. $PSPACE = coPSPACE$.
+
+**Nem tudjuk:** **$NP \stackrel{?}{=} coNP$**. A $q_i$/$q_n$ csere NTG-nél nem működik, mert az elfogadáshoz elég egy elfogadó számítás. Sejtés: $NP \ne coNP$. (Hasonlóan: $NP \cap coNP \stackrel{?}{=} P$.)
+
+**Tudjuk, hogy különbözik:** $RE \ne coRE$, hiszen $L_u \in RE$, de $\overline{L_u} \notin RE$.
+
+**Saját, Javítás - A beszámolóban szereplő tipp**
+⚠️ Az „NP = coNP” **nem** jó válasz arra, hogy melyikről *tudjuk*, hogy egyenlő a co-változatával. Ez épp a „nem tudjuk” kérdés válasza. Az „ismert, hogy egyenlő” kérdésre **$P = coP$** a válasz (vagy $NL = coNL$).
+Ha a kérdés tényleg *nyelvről* szólna: egy nyelv sosem egyenlő a komplementerével ($w \in L \iff w \notin \overline L$), így a kérdés biztosan *osztályra* vonatkozik.
+
+#### 16.4 Hamilton-út, HÚ, TSP
+
+**Definíció - Hamilton-út és Hamilton-kör, irányított és irányítatlan (mind a 4 egyben)** (9. ea, p.86)
+Legyen $G$ egy (irányított vagy irányítatlan) gráf.
+- **Hamilton-út:** olyan út $G$-ben, amely $G$ **összes csúcsát pontosan egyszer** tartalmazza.
+- **Hamilton-kör:** olyan kör $G$-ben, amely $G$ **összes csúcsát pontosan egyszer** tartalmazza.
+- Ha $G$ **irányított**, akkor a Hamilton-útnak/-körnek **irányítottnak** kell lennie (az élek irányában haladva). Irányítatlan gráfban az élek iránya nem számít.
+
+**Definíció - A HÚ, IHÚ, IHK és TSP nyelvek** (9. ea, p.86)
+- $\text{HÚ} = \{\langle G, s, t\rangle \mid$ a $G$ **irányított** gráfban van $s$-ből $t$-be Hamilton-út$\}$
+- $\text{IHÚ} = \{\langle G, s, t\rangle \mid$ a $G$ irányítatlan gráfban van $s$ és $t$ végpontú Hamilton-út$\}$
+- $\text{IHK} = \{\langle G\rangle \mid$ a $G$ irányítatlan gráfban van Hamilton-kör$\}$
+- $\text{TSP} = \{\langle G, K\rangle \mid$ a $G$ élsúlyozott (nemnegatív súlyú), irányítatlan gráfban van legfeljebb $K$ összsúlyú Hamilton-kör$\}$ (9. ea, p.133)
+
+A TSP számítási (optimalizálási) változata: adjuk meg a legkisebb összsúlyú Hamilton-kört. A nyelv a fenti **eldöntési** változat.
+
+**Tétel - HÚ és TSP bonyolultsága** (9. ea, p.96)
+- **HÚ NP-teljes.** NP-beli: egy csúcssorrend polinom időben előállítható és ellenőrizhető. NP-nehéz: $SAT \le_p \text{HÚ}$.
+- IHÚ és IHK is NP-teljes: $\text{HÚ} \le_p \text{IHÚ} \le_p \text{IHK}$ (9. ea, p.117, 9. ea, p.126).
+- **TSP NP-teljes** (9. ea, p.133). NP-beli: a H-kör és az összsúly polinom időben ellenőrizhető. NP-nehéz: $\text{IHK} \le_p \text{TSP}$ ($G' := G$, minden élsúly 1, $K := |V|$).
+
+**Beszámoló, Kérdés - Igaz-e, hogy HÚ polinom időben visszavezethető TSP-re? Miért?**
+**Igen.** A TSP NP-teljes, tehát NP-nehéz, vagyis **minden** NP-beli nyelv polinom időben visszavezethető rá. A HÚ NP-beli, így $\text{HÚ} \le_p \text{TSP}$.
+Konkrétan is megadható a láncból: $\text{HÚ} \le_p \text{IHÚ} \le_p \text{IHK} \le_p \text{TSP}$, és a polinom idejű visszavezetés tranzitív (8. ea, p.86).
+A beszámolóban szereplő indoklás jó irányú. Pontosítás: ehhez csak az kell, hogy **HÚ ∈ NP** és **TSP NP-nehéz**; az nem kell, hogy a HÚ is NP-teljes legyen.
+
+#### 16.5 Független ponthalmaz
+
+**Definíció - Független ponthalmaz** (9. ea, p.56)
+Egy $G$ egyszerű, irányítatlan gráf egy **üres részgráfját** (azaz páronként nem szomszédos csúcsok halmazát) **független ponthalmaznak** mondjuk.
+$\text{Független ponthalmaz} := \{\langle G, k\rangle \mid G$-nek van $k$ méretű független ponthalmaza$\}$, ami **NP-teljes** (9. ea, p.64).
+Ha van $k$ méretű, akkor minden kisebb méretű is van. $S$ független $\iff$ $V\setminus S$ lefogó $\iff$ $S$ klikk a komplementer gráfban.
+
+**Saját, Módszer - 3 méretű független ponthalmaz keresése egy rajzolt gráfban**
+1. Válassz egy **kis fokszámú** csúcsot $v_1$-nek, és húzd ki az összes szomszédját.
+2. A maradékból válassz $v_2$-t, és húzd ki az ő szomszédait is.
+3. A maradékból bármely csúcs jó $v_3$-nak. Ha nem marad semmi, kezdd újra másik $v_1$-gyel.
+4. **Ellenőrizd mind a 3 párt:** $\{v_1,v_2\}, \{v_1,v_3\}, \{v_2,v_3\} \notin E$. A válaszban a halmazt add meg, pl. $\{2, 4, 6\}$.
+
+Példa: a $1-2-3-4-5-6-1$ körben $\{1,3,5\}$ független; az 5 csúcsú körben a legnagyobb független halmaz 2 elemű.
+
+#### 16.6 P és NP
+
+**Definíció - P és NP** (8. ea, p.5)
+- $TIME(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ időkorlátos determinisztikus TG-pel$\}$
+- $NTIME(f(n)) = \{L \mid L$ eldönthető $O(f(n))$ időkorlátos nemdeterminisztikus TG-pel$\}$
+- $P = \bigcup_{k\ge1} TIME(n^k)$, $\quad NP = \bigcup_{k\ge1} NTIME(n^k)$
+
+Tudjuk: $P \subseteq NP$. Sejtés: $P \ne NP$. Ekvivalens jellemzés (8. ea, p.16): $L \in NP$ ⇔ minden igen-példányhoz van polinom méretű, polinom időben ellenőrizhető tanú.
+
+#### 16.7 Logika
+
+**Definíció - Literál és DNF** (1. ea, p.81)
+- **Literál:** $x$ vagy $\neg x$ alakú formula, ahol $x \in Var$. $x$ és $\neg x$ komplemens literálpár; a literál **alapja** a benne szereplő ítéletváltozó.
+- **Elemi konjunkció:** $\ell_1 \wedge \dots \wedge \ell_n$ alakú formula ($n \in \mathbb N$), ahol $\ell_1, \dots, \ell_n$ páronként különböző alapú literálok.
+- **Diszjunktív normálforma (DNF):** $K_1 \vee K_2 \vee \dots \vee K_m$ ($m \ge 1$) alakú formula, ahol minden $K_i$ elemi konjunkció.
+- (A klóz és a KNF ugyanez $\wedge$ és $\vee$ felcserélésével.) Pl. $(x\wedge\neg y)\vee(\neg x\wedge z\wedge y)$ 2 tagú DNF.
+- Tétel (1. ea, p.88): minden formulához van vele tautologikusan ekvivalens DNF.
+
+**Definíció - Rezolvens** (1. ea, p.106)
+Legyenek $C_1$ és $C_2$ **pontosan egy** komplemens literálpárt tartalmazó klózok, azaz $C_1 = C_1' \vee \ell_1$, $C_2 = C_2' \vee \ell_2$, ahol $\ell_1$ és $\ell_2$ komplemens literálpár, $C_1'$ és $C_2'$ viszont nem tartalmaz ilyet. Ekkor a $res(C_1, C_2) := C_1' \vee C_2'$ klózt (esetleges egyszerűsítés után) a $(C_1, C_2)$ klózpár **rezolvensének** nevezzük. Ha $C_1 = \ell_1$ és $C_2 = \ell_2$, akkor $res(C_1,C_2) = \Box$ (üres klóz).
+Példák: $res(x\vee y, \neg y\vee z) = x \vee z$; $(x\vee y, \neg x\vee\neg y)$: nincs rezolvens (két komplemens pár); $res(x, \neg x) = \Box$.
+
+**Definíció - ValidityPred** (7. ea, p.12)
+$\text{ValidityPred} := \{\langle\varphi\rangle \mid \varphi$ logikailag igaz elsőrendű formula$\}$, ahol $\varphi$ logikailag igaz, ha minden $\mathcal I$ interpretációra és $\kappa$ változókiértékelésre $|\varphi|^{\mathcal I,\kappa} = i$.
+**Tétel** (7. ea, p.14): $\text{ValidityPred} \notin R$ (bizonyítás: $L_{PMP} \le \text{ValidityPred}$). *Kiegészítés:* $\text{ValidityPred} \in RE$.
+
+#### 16.8 Savitch-tétel
+
+**Tétel - Savitch** (11. ea, p.45)
+Ha $f(n) \ge \log n$, akkor $NSPACE(f(n)) \subseteq SPACE(f^2(n))$.
+**Következmény** (11. ea, p.54): $PSPACE = NPSPACE$.
+Bizonyítás ötlete: az $f(n)$ tárigényű NOTG konfigurációs gráfja $2^{O(f(n))}$ csúcsú. Benne az elfogadó konfiguráció elérhetőségét az $\text{Elér} \in SPACE(\log^2 n)$ algoritmus $O(\log^2 2^{O(f(n))}) = O(f^2(n))$ tárral eldönti. Az $f(n)\ge\log n$ azért kell, hogy a bemeneti fej pozíciója ($\log n$ bit) is beleférjen $O(f(n))$-be.
+Definíciók hozzá (11. ea, p.22): $SPACE(f(n))$ / $NSPACE(f(n))$ = az $O(f(n))$ **többlet tárkorlátos** determinisztikus / nemdeterminisztikus **offline** TG-pel eldönthető nyelvek.
+
+#### 16.9 Gráfizomorfizmus
+
+**Definíció - Gráfizomorfizmus** (10. ea, p.76)
+A $G_1 = (V_1, E_1)$ és $G_2 = (V_2, E_2)$ irányítatlan gráfok **izomorfak**, ha van olyan $f: V_1 \to V_2$ bijekció, hogy minden $u, v \in V_1$ esetén $\{u,v\} \in E_1 \iff \{f(u), f(v)\} \in E_2$.
+$\text{Gráfizomorfizmus} := \{\langle G_1, G_2\rangle \mid G_1$ és $G_2$ irányítatlan, izomorf gráfok$\}$.
+
+**Tétel - A Gráfizomorfizmus bonyolultsága (Babai László, 2017)** (10. ea, p.83)
+$\text{Gráfizomorfizmus} \in QP$, ahol $QP = \bigcup_{c\in\mathbb N} TIME\big(2^{(\log n)^c}\big)$ a **kvázipolinom időben** megoldható problémák osztálya.
+Továbbá:
+- Gráfizomorfizmus $\in NP$ (az $f$ bijekció a tanú).
+- **NP-köztes jelölt** (10. ea, p.72): nem tudjuk, hogy P-beli-e, és azt sem, hogy NP-teljes-e.
+- Sok speciális esete P-beli: fák, síkba rajzolható gráfok, korlátos fokszámú gráfok.
+- Általánosítása, a **Részgráfizomorfizmus**, már **NP-teljes** (10. ea, p.90).
+
+#### 16.10 NP-teljesség bizonyítása visszavezetéssel
+
+**Tétel - Ezt használjuk, ha egy bizonyítottan NP-teljes nyelvből újabb nyelv NP-teljességét igazoljuk** (8. ea, p.93)
+Ha $L$ NP-teljes, $L \le_p L'$ és $L' \in NP$, akkor $L'$ NP-teljes.
+Bizonyítás: tetszőleges $L_2 \in NP$-re $L_2 \le_p L$ ($L$ NP-teljes), és $L \le_p L'$, így a tranzitivitás miatt $L_2 \le_p L'$. Tehát $L'$ NP-nehéz, és $L' \in NP$ miatt NP-teljes.
+Mindkét feltétel kell! A $L \le_p L'$ **iránya**: a már ismert NP-teljes nyelvet vezetjük vissza az **újra**.
+
+## Igaz/hamis állításbank (211 ellenőrzött állítás)
+
+Formátum: **IGAZ**/**HAMIS** – állítás — indoklás (előadás). A ★ azt jelzi, hogy az állítás egy korábbi vizsgalapon szerepelt (melyik lapon). Ahol a korábbi kérdésbankban vagy a mintán bejelölt válasz eltér, az indoklás jelzi; a megadott válasz az előadásanyag szerinti helyes válasz.
+
+### Nulladrendű logika
+
+- **HAMIS** – A (¬x ∧ y) ∨ (x ∧ ¬y ∧ z) formula konjunktív normálformájú. — Ez DNF: a fő összekötő ∨, a tagjai elemi konjunkciók. (1. ea) ★ 1. lap
+- **IGAZ** – Az x ∨ ¬y ∨ z formula egyszerre KNF (1 tagú) és DNF (3 tagú). — Egy klóz önmagában 1-tagú KNF, és minden literál egy elemi konjunkció, így 3-tagú DNF is. (1. ea)
+- **HAMIS** – x → y → z ∼₀ (x → y) → z — Az implikációlánc jobbra zárójelez: x → (y → z). x=y=z=h esetén a bal oldal i, a jobb oldal h. (1. ea) ★ 2. lap, 4. lap
+- **IGAZ** – x → y → z ∼₀ x → (y → z) — Ez az implikációlánc alapértelmezett zárójelezése. (1. ea)
+- **IGAZ** – F ⊨₀ φ pontosan akkor, ha F ∪ {¬φ} kielégíthetetlen. — A szemantikus fogalmak kapcsolatáról szóló tétel. (1. ea)
+- **HAMIS** – F ⊨₀ φ pontosan akkor, ha F ∪ {φ} kielégíthető. — Helyesen: F ∪ {¬φ} kielégíthetetlen. Pl. F={x}, φ=y: F ∪ {y} kielégíthető, de x ⊭₀ y. (1. ea) ★ 3. lap
+- **IGAZ** – φ kielégíthetetlen ⇔ ¬φ tautológia. — Ha I ⊨₀ φ, akkor I ⊭₀ ¬φ, és fordítva. (1. ea)
+- **IGAZ** – Minden ítéletlogikai formulához van vele tautologikusan ekvivalens KNF. — A hamis sorokhoz tartozó elemi diszjunkciók konjunkciója ilyen. (1. ea)
+- **HAMIS** – Egy klózban ugyanaz a változó kétszer is előfordulhat, pl. x ∨ ¬x ∨ y klóz. — A klóz literáljai páronként különböző alapúak kell legyenek. (1. ea)
+- **IGAZ** – Az (x ∨ y) és (¬y ∨ z) klózpár rezolvense x ∨ z. — Pontosan egy komplemens pár (y, ¬y) van, ezt elhagyva x ∨ z marad. (1. ea)
+- **HAMIS** – Az (x ∨ y) és (¬x ∨ ¬y) klózpárnak van rezolvense. — Két komplemens literálpár van, így nincs rezolvens. (1. ea)
+- **IGAZ** – Egy S klózhalmaz kielégíthetetlen ⇔ S-ből rezolúcióval levezethető az üres klóz. — A rezolúció helyességi és teljességi tétele. (1. ea)
+- **IGAZ** – A zárójelelhagyás precedenciája csökkenő sorrendben: ¬, ∧, ∨, →. — Így szerepel az előadáson. (1. ea)
+- **HAMIS** – Egy n változós formula ítélettáblájának 2·n sora van. — 2ⁿ sora van (minden interpretációnak egy sor). (1. ea)
+- **IGAZ** – Ítéletkalkulusban algoritmikusan eldönthető, hogy egy formula tautológia-e. — Véges sok interpretáció van, az ítélettáblából leolvasható (bár exponenciális). (7. ea)
+- **IGAZ** – Ítéletkalkulusbeli φ, ψ formulákról algoritmikusan eldönthető, hogy φ ∼₀ ψ. — Ítélettáblák soronkénti összehasonlítása. (7. ea) ★ 3. lap
+- **HAMIS** – Horn-formula az a KNF, amelynek minden klóza legfeljebb egy negált literált tartalmaz. — Legfeljebb egy pozitív (negálatlan) literált. (8. ea)
+- **IGAZ** – Egy 3KNF minden klóza pontosan 3, páronként különböző alapú literálból áll. — kKNF: minden klóz pontosan k darab különböző alapú literál diszjunkciója. (8. ea)
+- **HAMIS** – kKNF az olyan KNF, amelynek minden klóza minden változót tartalmaz. — Nem: minden klóz pontosan k darab (különböző alapú) literálból áll. (8. ea)
+
+### Elsőrendű logika
+
+- **HAMIS** – Ha p 2-aritású predikátumszimbólum, x és y individuumváltozók, akkor p(x, p(y, x)) elsőrendű formula. — Predikátum argumentuma csak term lehet, p(y,x) atomi formula, nem term. (2. ea) ★ 1. lap
+- **HAMIS** – Ha f 2-aritású függvényszimbólum, x és y individuumváltozók, akkor ∀x f(x, y) elsőrendű formula. — f(x,y) term, nem formula, így kvantor nem állhat előtte. (2. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Ha p 2-aritású predikátum és f 1-aritású függvényszimbólum, akkor ∀x p(f(x), y) elsőrendű formula. — f(x) term, p(f(x),y) atomi formula, kvantálható. (2. ea)
+- **HAMIS** – A ∀x∃y P(x, y) → Q(x) elsőrendű formula zárt. — A kvantorok kötnek a legerősebben: (∀x∃y P(x,y)) → Q(x), így Q(x)-ben x szabad. (2. ea) ★ 3. lap
+- **IGAZ** – A ∀x(∃y P(x, y) → Q(x)) elsőrendű formula zárt. — Itt Q(x) is a ∀x hatáskörében van. (2. ea)
+- **IGAZ** – Zárt elsőrendű formula igazságértéke nem függ a változókiértékeléstől. — Előadáson tett észrevétel: ekkor |φ|ᴵ írható. (2. ea)
+- **HAMIS** – Egy elsőrendű interpretáció univerzuma lehet az üres halmaz. — U tetszőleges, de nemüres halmaz. (2. ea)
+- **IGAZ** – ¬∃x A ∼ ∀x ¬A — Elsőrendű logikai törvény (kvantoros De Morgan). (2. ea)
+- **HAMIS** – ∀x A ∨ ∀x B ∼ ∀x (A ∨ B) — A ∀ a ∧-sal cserélhető fel (∀xA ∧ ∀xB ∼ ∀x(A∧B)), a ∨-gyal nem. Pl. A=páros(x), B=páratlan(x) a számokon. (2. ea)
+- **IGAZ** – ∃x A ∨ ∃x B ∼ ∃x (A ∨ B) — Elsőrendű logikai törvény. (2. ea)
+- **IGAZ** – Elsőrendű nyelvben a konstansszimbólumok aritása 0. — Definíció szerint. (2. ea)
+- **IGAZ** – Elsőrendű formulában a kvantorok kötnek a legerősebben (∀, ∃, ¬, ∧, ∨, → a sorrend). — Ez a precedenciasorrend zárójelelhagyáshoz. (2. ea)
+- **HAMIS** – Egy elsőrendű formula logikailag igaz, ha van olyan interpretáció és változókiértékelés, amelyben igaz. — Ez a kielégíthetőség. Logikailag igaz: minden I, κ-ra igaz. (2. ea)
+- **IGAZ** – A ∀x P(x) → P(c) formula logikailag igaz. — Ha P minden elemre igaz, akkor c értelmezésére is. (2. ea)
+- **HAMIS** – Legyen p egy 2 aritású predikátumszimbólum, x és y individuumváltozók. Ekkor p(x, y, x) elsőrendű formula. — Az aritás 2, itt 3 argumentum szerepel. (A kérdésbankban így szerepel; a mintán eredetileg p(x, p(y, x)) volt, az is hamis.) (2. ea) ★ kérdésbank-változat
+
+### Aszimptotika
+
+- **IGAZ** – 10·log₂ n = Θ(log₃ n) — Logaritmusok csak konstans szorzóban térnek el. (2. ea) ★ 1. lap
+- **HAMIS** – 5n² + 3n + 7 = O((4/5)ⁿ) — (4/5)ⁿ → 0, egy pozitív polinomot semmilyen c·(4/5)ⁿ nem korlátoz felülről. (2. ea) ★ 4. lap
+- **IGAZ** – n¹⁰⁰ = O(1,01ⁿ) — Minden polinom O(cⁿ) bármely c > 1-re. (2. ea)
+- **HAMIS** – 2ⁿ = Θ(3ⁿ) — 2ⁿ/3ⁿ → 0, így 2ⁿ = O(3ⁿ), de nem Ω(3ⁿ). (2. ea)
+- **IGAZ** – 2ⁿ = O(3ⁿ) — c > d > 1 esetén dⁿ = O(cⁿ). (2. ea)
+- **IGAZ** – Ha f, g : ℕ → ℝ₀⁺ és lim f(n)/g(n) = 2/3, akkor f(n) = Ω(g(n)). — Pozitív konstans határérték ⇒ Θ, tehát Ω is. (2. ea) ★ 2. lap
+- **HAMIS** – Ha lim f(n)/g(n) = 0, akkor f(n) = Ω(g(n)). — Ekkor f = O(g), de f ≠ Ω(g). (2. ea)
+- **IGAZ** – log n = O(√n) — log n = O(n^c) minden c > 0-ra. (2. ea)
+- **HAMIS** – √n = O(log² n) — Fordítva igaz: log² n = O(√n). (2. ea)
+- **IGAZ** – f = O(g) ⇔ g = Ω(f) — O és Ω fordítottan szimmetrikus. (2. ea)
+- **HAMIS** – Az O reláció szimmetrikus. — n = O(n²), de n² ≠ O(n). Csak Θ szimmetrikus. (2. ea)
+- **IGAZ** – n² + n·log n = Θ(n²) — Az összeg nagyságrendje a domináns tagé. (2. ea)
+- **IGAZ** – Θ ekvivalenciareláció az ℕ → ℝ₀⁺ függvények halmazán. — Reflexív, szimmetrikus, tranzitív. (2. ea)
+- **IGAZ** – Tegyük fel, hogy valamely f, g : ℕ → ℝ₀⁺ függvényekre lim f(n)/g(n) = 7/4. Ekkor f(n) = Ω(g(n)). — Pozitív konstans határérték ⇒ f = Θ(g), tehát Ω is. (4. lap, elővizsga.) (2. ea) ★ 4. lap
+
+### Turing-gépek
+
+- **IGAZ** – Az egyszalagos DTG δ átmenetfüggvénye a teljes (Q∖{qᵢ,qₙ}) × Γ halmazon értelmezett. — Definíció szerint. (3. ea)
+- **HAMIS** – A Turing-gép definíciójában Σ ⊆ Γ és ⊔ ∈ Σ. — ⊔ ∈ Γ∖Σ: az üres jel nem bemenő jel. (3. ea)
+- **HAMIS** – A Church–Turing-tézis egy bizonyított tétel. — Nem tétel, nem bizonyítható: az algoritmus intuitív fogalmát használja. (3. ea)
+- **IGAZ** – Egy egyszalagos TG konfigurációja uqv alakú, ahol q ∈ Q, u, v ∈ Γ* és v ≠ ε. — Definíció szerint (a fej v első betűjén áll). (3. ea)
+- **IGAZ** – Ha az M = (Q,{0,1},{0,1,⊔,x},δ,q₀,qᵢ,qₙ) DTG az 1101 inputon elérte a 01qᵢ⊔x01 konfigurációt, akkor 1101 ∈ L(M). — qᵢ az elfogadó állapot, így ez elfogadó konfiguráció: q₀1101 ⊢* 01qᵢ⊔x01, tehát 1101 ∈ L(M). A mintán és a razak1989-féle kérdésbankban hamis van jelölve, szerintem tévesen. (3. ea) ★ 3. lap
+- **HAMIS** – Determinisztikus TG-nek egy inputra lehet elfogadó és elutasító számítása is. — DTG-nek egy inputra egyetlen számítása van. (4. ea)
+- **HAMIS** – Legyen M = ⟨Q,Σ,Γ,δ,q₀,qᵢ,qₙ⟩ NTG. Ekkor bármely q ∈ Q∖{qᵢ,qₙ}, a ∈ Γ esetén |δ(q,a)| ≥ 1. — NTG-nél δ(q,a) lehet üres halmaz is (a számítás elakad). (4. ea) ★ 1. lap
+- **HAMIS** – Egy NTG pontosan akkor fogad el egy u szót, ha u minden lehetséges számítása elfogadó konfigurációban végződik. — Elég egyetlen elfogadó számítás. (4. ea) ★ 3. lap
+- **HAMIS** – Ha egy NTG-nek u-n van nem termináló számítása, akkor u ∉ L(M). — Lehet közben elfogadó számítása is, és az elég. (4. ea) ★ 4. lap
+- **HAMIS** – Ha egy NTG-nek u-n van nem termináló és elfogadó konfigurációban végződő számítása is, akkor u ∉ L(M). — Egy elfogadó számítás elég, tehát u ∈ L(M). (4. ea) ★ 2. lap
+- **IGAZ** – Minden nemdeterminisztikus Turing-géphez készíthető vele ekvivalens determinisztikus Turing-gép. — A számítási fa szélességi bejárásával. (4. ea) ★ 1. lap
+- **HAMIS** – Minden O(f(n)) időkorlátos NTG-hez létezik vele ekvivalens O(f²(n)) időkorlátos DTG. — Csak 2^O(f(n)) ismert. Az O(f²) a többszalagos → egyszalagos szimulációé. (4. ea) ★ 3. lap
+- **IGAZ** – Minden f(n) = Ω(n) időkorlátos k-szalagos TG-hez van ekvivalens O(f²(n)) időkorlátos egyszalagos TG. — A többszalagos TG szimulációjáról szóló tétel. (4. ea)
+- **IGAZ** – Minden egyszalagos TG-hez van vele ekvivalens, egy irányban végtelen szalagos TG. — Két egyirányú szalaggal, majd egy szalaggal szimulálva. (4. ea)
+- **IGAZ** – Az {a < b} ábécé feletti szavak hossz-lexikografikus rendezésében ba előbb van, mint aaa. — Előbb a hossz dönt: |ba| = 2 < 3. (4. ea)
+- **HAMIS** – Legyen V = {p, q, r} rendezett ábécé, p < q < r. V* hossz-lexikografikus rendezésében qqpqp előbb van, mint qrrp. — qrrp rövidebb (4 < 5), ezért az van elöl. (4. ea) ★ 1. lap
+- **HAMIS** – Egy NTG f(n) időkorlátos, ha minden n hosszú elfogadott inputhoz van legfeljebb f(n) lépéses elfogadó számítás. — Az összes számításnak (a számítási fa magasságának) legfeljebb f(n)-nek kell lennie. (4. ea)
+- **IGAZ** – Egy NTG eldönti L-et, ha felismeri, és minden input számítási fája véges, minden levele elfogadó vagy elutasító konfiguráció. — Az NTG-vel való eldöntés definíciója. (4. ea)
+- **IGAZ** – A k-szalagos TG kezdőkonfigurációjában az input az első szalagon van, a többi szalag üres. — Definíció szerint. (4. ea)
+- **IGAZ** – Egy TG futási ideje egy u szón végtelen, ha nem jut el megállási konfigurációba. — A futási idő definíciója. (3. ea)
+- **HAMIS** – Az S (helyben maradó) lépések elhagyásával csökken a Turing-gépek számítási ereje. — Egy S lépés helyettesíthető egy jobbra és egy balra lépéssel egy új állapoton keresztül. (3. ea)
+
+### Számosság
+
+- **IGAZ** – {0,1}* hatványhalmaza kontinuum számosságú. — |P({0,1}*)| = |{0,1}^ℕ| = |ℝ| (karakterisztikus sorozatok). (5. ea) ★ 1. lap
+- **HAMIS** – {0,1}* kontinuum számosságú. — Megszámlálhatóan végtelen: a hossz-lexikografikus felsorolás bijekció ℕ-mel. (5. ea)
+- **IGAZ** – |ℕ| = |ℚ| — A racionális számok megszámlálhatóan végtelenek. (5. ea)
+- **HAMIS** – Ha A valódi részhalmaza a B halmaznak, akkor B-nek nagyobb a számossága, mint A-nak. — ℕ ⊊ ℤ, de |ℕ| = |ℤ|. (5. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Minden H halmazra |P(H)| > |H|. — Cantor tétele, átlós módszerrel. (5. ea)
+- **IGAZ** – |ℝ| = |(0, 1)| — tg(π(x − 1/2)) bijekció. (5. ea)
+- **IGAZ** – Megszámlálhatóan sok megszámlálható halmaz uniója megszámlálható. — Ugyanaz a konstrukció, mint |ℕ×ℕ| = |ℕ|-nél. (5. ea)
+- **HAMIS** – A Turing-gépek halmaza kontinuum számosságú. — A kódolás injekció {0,1}*-ba, tehát megszámlálható. (5. ea)
+- **IGAZ** – Létezik nem Turing-felismerhető nyelv. — Megszámlálható sok TG, kontinuum sok nyelv. (5. ea)
+- **IGAZ** – Ha létezik injekció A-ból B-be és B-ből A-ba is, akkor |A| = |B|. — Cantor–Bernstein–Schröder-tétel. (5. ea)
+- **HAMIS** – A TG-kódolásban ⟨M⟩-en belül az átmenetek kódjait 111 választja el egymástól. — Az átmeneteket 11 választja el; 111 a ⟨M, w⟩ = ⟨M⟩111w-ben áll. (5. ea)
+- **HAMIS** – A végtelen bitsorozatok {0,1}^ℕ halmaza megszámlálhatóan végtelen. — Kontinuum számosságú (Cantor-féle átlós módszer). (5. ea)
+
+### Eldönthetőség
+
+- **HAMIS** – RE ⊆ R — Lᵤ ∈ RE∖R. (5. ea) ★ 2. lap, 4. lap
+- **IGAZ** – R ⊆ RE — Minden eldönthető nyelv felismerhető is. (3. ea)
+- **HAMIS** – L_átló ∈ RE — L_átló ∉ RE (átlós módszer). (5. ea)
+- **IGAZ** – Lᵤ ∈ RE ∖ R — Univerzális TG-pel felismerhető, de nem eldönthető. (5. ea)
+- **HAMIS** – Lₕ ∈ R — A megállási probléma eldönthetetlen (Lᵤ ≤ Lₕ). (5. ea)
+- **HAMIS** – Lₕ komplementere felismerhető Turing-géppel. — Lₕ ∈ RE∖R, így a komplementere nem RE. (5. ea) ★ 4. lap
+- **IGAZ** – Ha L ∈ RE és L̄ ∈ RE, akkor L ∈ R. — A két felismerőt felváltva futtatva mindig megállunk. (5. ea)
+- **HAMIS** – RE zárt a komplementer-képzésre. — Lᵤ ∈ RE, de L̄_u ∉ RE. (5. ea) ★ 3. lap
+- **IGAZ** – R zárt a komplementer-képzésre. — qᵢ és qₙ felcserélésével. (5. ea)
+- **HAMIS** – Ha L ∈ RE és L ≤ L′, akkor L′ ∈ RE. — Rossz irány: a jobb oldal tulajdonsága öröklődik a bal oldalra, nem fordítva. (5. ea) ★ 1. lap
+- **IGAZ** – Ha L′ ∈ RE és L ≤ L′, akkor L ∈ RE. — A visszavezetésről szóló tétel. (5. ea)
+- **IGAZ** – Ha L ∉ R és L ≤ L′, akkor L′ ∉ R. — A tétel következménye (indirekt). (5. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Ha L₁ ≤ L₂ és L₂ ∈ R, akkor L₁ ∈ R. — A visszavezetésről szóló tétel. (5. ea) ★ 3. lap
+- **HAMIS** – Ha L₁ ≤ L₂ és L₁ ∈ R, akkor L₂ ∈ R. — Bármilyen eldönthető nyelv visszavezethető pl. Lᵤ-ra is. (5. ea)
+- **HAMIS** – A visszavezetéshez használt f függvénynek injektívnek kell lennie. — Sem injektivitás, sem szürjektivitás nem kell. (5. ea)
+- **IGAZ** – A (kiszámítható függvénnyel való) visszavezetés tranzitív. — g ∘ f is kiszámítható. (6. ea)
+- **HAMIS** – Ha A ⊆ B és A eldönthetetlen, akkor B is eldönthetetlen. — Lᵤ ⊆ Σ*, de Σ* eldönthető. (5. ea)
+- **HAMIS** – Minden Turing-felismerhető nyelv egyúttal Turing-eldönthető is. — Lᵤ felismerhető, de nem eldönthető. (3. ea) ★ 3. lap
+- **IGAZ** – Rice-tétel: ha 𝒫 ⊆ RE nemtriviális tulajdonság, akkor L_𝒫 ∉ R. — Ez a Rice-tétel. (6. ea)
+- **HAMIS** – Eldönthető, hogy egy TG által felismert nyelv üres-e. — Rice-tétel (𝒫 = {∅}). (6. ea)
+- **HAMIS** – Eldönthető, hogy egy TG elfogadja-e az üres szót. — Rice-tétel (𝒫 = {L ∈ RE | ε ∈ L}). (6. ea)
+- **IGAZ** – L_PMP ∈ RE — A dominósorozatokat shortlex sorrendben kipróbálva. (6. ea)
+- **HAMIS** – L_PMP ∈ R — Lᵤ ≤ L_MPMP ≤ L_PMP. (6. ea)
+- **HAMIS** – A PMP egy megoldásában minden dominót legfeljebb egyszer lehet felhasználni. — A dominók többször is felhasználhatók. (6. ea)
+- **IGAZ** – Eldönthetetlen, hogy egy környezetfüggetlen grammatika egyértelmű-e. — L_ECF ∉ R (PMP-ből). (6. ea)
+- **HAMIS** – Eldönthető, hogy két környezetfüggetlen grammatika ugyanazt a nyelvet generálja-e. — L(G₁) = L(G₂) eldönthetetlen. (6. ea)
+- **IGAZ** – Eldönthetetlen, hogy két CF grammatika által generált nyelvek metszete üres-e. — PMP visszavezethető rá. (6. ea)
+- **HAMIS** – ValidityPred ∈ R — L_PMP ≤ ValidityPred, így eldönthetetlen. (7. ea)
+- **HAMIS** – SatPred ∈ RE — UnsatPred ∈ RE∖R, és SatPred = UnsatPred komplementere, így SatPred ∉ RE. (7. ea)
+- **IGAZ** – UnsatPred ∈ RE — Elsőrendű rezolúció: pontosan a kielégíthetetlen formulákra áll meg igennel. (7. ea)
+- **HAMIS** – Az elsőrendű logikában algoritmikusan eldönthető, hogy egy formula kielégíthető-e. — SatPred ∉ R. (7. ea)
+- **HAMIS** – Egy f szófüggvényt kiszámító TG f(u)-t az első szalagján adja meg. — Az utolsó szalagján. (5. ea)
+- **IGAZ** – Egy f szófüggvényt kiszámító TG-nek minden u inputon meg kell állnia. — A kiszámítás definíciója szerint. (5. ea)
+- **IGAZ** – Tetszőleges (nemlineáris) diophantoszi egyenletek megoldhatósága eldönthetetlen. — Hilbert 10. problémája (Matyijaszevics, 1970). (10. ea)
+
+### Chomsky, LKA
+
+- **IGAZ** – Ha L felismerhető veremautomatával, akkor Turing-géppel is. — 𝓛₂ ⊆ RE. (7. ea) ★ 1. lap
+- **IGAZ** – Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggő. — Az LKA-val felismerhető nyelvek pontosan az 1-típusúak. (7. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Minden lineárisan korlátolt automatával eldönthető nyelv generálható 0-típusú grammatikával. — 𝓛₁ ⊆ 𝓛₀. (7. ea) ★ 1. lap
+- **HAMIS** – 𝓛₁ = R, azaz a környezetfüggő nyelvek pontosan az eldönthető nyelvek. — 𝓛₁ ⊊ R (átlós nyelv LKA-kra). (7. ea)
+- **IGAZ** – 𝓛₀ = RE — Grammatika ↔ TG kölcsönös konstrukció. (7. ea)
+- **HAMIS** – Minden környezetfüggetlen nyelv felismerhető determinisztikus veremautomatával. — 𝓛_detVA ⊊ 𝓛₂. (3. ea)
+- **IGAZ** – Az LKA egy korlátos munkaterületű nemdeterminisztikus TG. — A fej nem hagyhatja el a két végjel közötti részt. (7. ea)
+- **IGAZ** – Minden 0-típusú grammatikához van L(G)-t felismerő NTG. — Nemdeterminisztikusan szimulálja a levezetést. (7. ea)
+- **IGAZ** – A determinisztikus veremautomatával felismerhető nyelvek osztálya zárt a komplementerképzésre. — Q∖F elfogadó állapothalmazzal. (6. ea)
+- **IGAZ** – Minden Chomsky-normálformájú grammatika egyben hossz-nemcsökkentő is. — A → BC, A → a szabályok; S → ε csak a megengedett kivétel (KES) formájában. (7. ea) ★ 3. lap
+- **IGAZ** – A G = ({S,A,B,C},{x,y,z},S,{S→AB, A→AB|x, B→CB|y|z, BC→SC|BA}) grammatika Kuroda-normálformájú. — Minden szabály A→a, A→BC vagy AB→CD alakú. (7. ea) ★ 3. lap
+- **HAMIS** – Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggetlen. — Az LKA-val felismerhető nyelvek az 1-típusúak (környezetfüggők), és 𝓛₂ ⊊ 𝓛₁: pl. {aⁿbⁿcⁿ} LKA-val eldönthető, de nem környezetfüggetlen. (A vizsgán „környezetfüggő” szerepelt, az igaz; a kérdésbankban elírással ez a változat van, tévesen igaz válasszal.) (7. ea) ★ kérdésbank-változat
+
+### P, NP
+
+- **IGAZ** – Tudjuk, hogy P ⊆ NP. — A DTG az NTG speciális esete. (8. ea) ★ 2. lap, 4. lap
+- **HAMIS** – Tudjuk, hogy P ≠ NP. — Nyitott kérdés (Millenniumi probléma). (8. ea)
+- **IGAZ** – Ha L NP-teljes, akkor minden NP-beli nyelv visszavezethető rá. — NP-nehézség definíciója (polinom időben). (8. ea) ★ 1. lap
+- **IGAZ** – Ha egy NP-teljes nyelv P-beli, akkor P = NP. — Tétel az előadásról. (8. ea)
+- **IGAZ** – Ha L NP-teljes, L ≤ₚ L′ és L′ ∈ NP, akkor L′ NP-teljes. — Az NP-teljesség bizonyításának eszköze. (8. ea)
+- **HAMIS** – Ha L NP-teljes és L′ ≤ₚ L, akkor L′ NP-teljes. — Ez csak L′ ∈ NP-t adja. Pl. bármely P-beli nyelv visszavezethető SAT-ra. (8. ea)
+- **IGAZ** – Ha L₁ ≤ₚ L₂ és L₂ ∈ P, akkor L₁ ∈ P. — P zárt a polinom idejű visszavezetésre. (8. ea)
+- **IGAZ** – Minden NP-teljes nyelv eldönthető determinisztikus Turing-géppel. — NP ⊆ EXPTIME ⊆ R. (8. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Cook–Levin-tétel: SAT NP-teljes. — SAT = kielégíthető nulladrendű KNF-ek. (8. ea)
+- **HAMIS** – 2SAT NP-teljes. — 2SAT ∈ P (implikációs gráf erősen összefüggő komponensei). NP-teljes csak P = NP esetén lehetne. (8. ea)
+- **IGAZ** – 3SAT NP-teljes. — SAT ≤ₚ 3SAT. (8. ea)
+- **IGAZ** – HORNSAT ∈ P — Minimális modell építése. (8. ea)
+- **IGAZ** – Minden f : ℕ → ℕ esetén TIME(f(n)) ⊆ NTIME(f(n)). — A DTG speciális NTG. (8. ea) ★ 3. lap
+- **IGAZ** – NTIME(f(n)) ⊆ TIME(2^O(f(n))) — Az NTG determinisztikus szimulációja. (8. ea)
+- **IGAZ** – L ∈ NP pontosan akkor, ha minden igen-példányához van polinom méretű, polinom időben ellenőrizhető tanú. — NP tanús jellemzése. (8. ea)
+- **IGAZ** – A Részletösszeg probléma polinom időben visszavezethető a 3SAT problémára. — Részletösszeg ∈ NP, 3SAT NP-teljes. (10. ea) ★ 3. lap
+- **IGAZ** – Ha készítünk egy az IHK nyelvet polinom időben eldöntő determinisztikus TG-t, akkor P = NP. — IHK NP-teljes. (És megvan az 1M$.) (9. ea) ★ 1. lap
+- **IGAZ** – Ha tudunk Részletösszeg-et polinom időben eldöntő DTG-t készíteni, akkor minden NP-beli nyelvhez is készíthető polinom idejű DTG. — Részletösszeg NP-teljes ⇒ P = NP. (10. ea) ★ 2. lap, 4. lap
+- **IGAZ** – A polinom idejű visszavezetés tranzitív. — p₁(n) + p₂(n + p₁(n)) is polinom. (8. ea)
+- **HAMIS** – Egy L nyelv NP-nehéz, ha L ∈ NP. — NP-nehéz: minden NP-beli nyelv ≤ₚ L. Az L ∈ NP a teljesség másik feltétele. (8. ea)
+
+### NP-teljes problémák
+
+- **HAMIS** – A 2Színezés probléma NP-teljes. — 2Színezés ∈ P (páros gráf, szélességi bejárás). (9. ea) ★ 3. lap
+- **IGAZ** – A 3Színezés probléma NP-teljes. — 3SAT ≤ₚ 3Színezés. (9. ea)
+- **IGAZ** – Ha a G egyszerű gráf 4-színezhető, akkor 7-színezhető is. — Több szín mindig elég, ha kevesebb is elég. (9. ea) ★ 1. lap
+- **HAMIS** – Ha a G egyszerű gráf 4-színezhető, akkor 3-színezhető is. — K₄ 4-színezhető, de nem 3-színezhető. (9. ea) ★ 4. lap
+- **HAMIS** – Az n csúcsú teljes gráf (Kₙ) (n−1)-színezhető. — Bármely két csúcs szomszédos, n szín kell. (9. ea)
+- **IGAZ** – Egy 5 csúcsú kör 3-színezhető, de nem 2-színezhető. — Páratlan kör nem páros gráf. (9. ea)
+- **IGAZ** – Ha a 10 csúcsú G egyszerű gráfban van 6 méretű klikk, akkor G minden lefogó ponthalmaza legalább 5 elemű. — A lefogó komplementere független; egy klikkből legfeljebb 1 csúcs lehet független halmazban. (9. ea) ★ 1. lap
+- **HAMIS** – Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű. — Csak az következik, hogy van ≤ 4 elemű lefogó. Ellenpélda: 10 csúcsú élmentes gráf, ott ∅ is lefogó (vagy egy 9 levelű csillag: a középpont egymaga lefogó). A mintán és a razak1989-féle kérdésbankban is igaz van jelölve, szerintem tévesen. (9. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Ha a 10 csúcsú G gráfban van 6 méretű független ponthalmaz, akkor van legfeljebb 4 elemű lefogó ponthalmaza. — A független halmaz komplementere lefogó. (9. ea)
+- **IGAZ** – Ha G-nek van k méretű lefogó ponthalmaza, akkor minden k ≤ k′ ≤ |V(G)|-re van k′ méretű is. — Lefogó halmazhoz csúcsot adva lefogó marad. (9. ea)
+- **IGAZ** – S ⊆ V(G) független ponthalmaz ⇔ V(G)∖S lefogó ponthalmaz. — Ez adja a Független ≤ₚ Lefogó visszavezetést. (9. ea)
+- **IGAZ** – A Klikk probléma NP-teljes. — Független ponthalmaz ≤ₚ Klikk (komplementer gráf). (9. ea)
+- **IGAZ** – A TSP nyelv (van-e ≤ K súlyú H-kör) NP-teljes. — IHK ≤ₚ TSP. (9. ea) ★ 1. lap
+- **IGAZ** – Az IHK (irányítatlan Hamilton-kör) NP-teljes. — SAT ≤ₚ HÚ ≤ₚ IHÚ ≤ₚ IHK. (9. ea)
+- **HAMIS** – A Részgráfizomorfizmus nyelv eldönthetetlen. — NP-teljes, tehát eldönthető. (10. ea) ★ 1. lap
+- **IGAZ** – A Részgráfizomorfizmus nyelv NP-teljes. — IHK ≤ₚ Részgráfizomorfizmus. (10. ea)
+- **HAMIS** – Tudjuk, hogy a Gráfizomorfizmus nyelv NP-teljes. — NP-köztes jelölt; nem ismert sem P-belisége, sem NP-teljessége. (10. ea) ★ 2. lap, 4. lap
+- **IGAZ** – A Partíció probléma NP-teljes. — Részletösszeg ≤ₚ Partíció. (10. ea)
+- **IGAZ** – A Hátizsák probléma NP-teljes. — Részletösszeg ≤ₚ Hátizsák. (10. ea)
+- **IGAZ** – A Ládapakolás probléma NP-teljes. — Partíció ≤ₚ Ládapakolás. (10. ea)
+- **HAMIS** – A lineáris diophantoszi egyenlőtlenségrendszer egész megoldhatósága eldönthetetlen. — NP-teljes (és így eldönthető). A nemlineáris egyenletek eldönthetetlenek. (10. ea)
+- **HAMIS** – Hamilton-körnek nevezzük a gráf minden élét pontosan egyszer tartalmazó kört. — Az Euler-kör. A Hamilton-kör minden csúcsot tartalmaz pontosan egyszer. (9. ea)
+- **IGAZ** – A Hipergráf lefogó ponthalmaz probléma NP-teljes. — A Lefogó ponthalmaz a speciális esete. (9. ea)
+- **IGAZ** – Elér ∈ P — Szélességi bejárás; Elér ∈ TIME(n²). (11. ea)
+
+### coNP, köztes
+
+- **HAMIS** – coNP = NP̄ (az NP osztály halmazelméleti komplementere). — coNP = {L | L̄ ∈ NP}. Pl. P ⊆ NP ∩ coNP, míg NP ∩ NP̄ = ∅. (10. ea) ★ 2. lap, 4. lap
+- **IGAZ** – Ha L̄ NP-teljes, akkor L coNP-teljes. — L C-teljes ⇔ L̄ coC-teljes. (10. ea) ★ 1. lap
+- **HAMIS** – Tudjuk, hogy NP ≠ coNP. — Csak sejtés. (10. ea)
+- **IGAZ** – P = coP — qᵢ és qₙ felcserélése. (10. ea)
+- **IGAZ** – Unsat (kielégíthetetlen nulladrendű formulák) coNP-teljes. — Komplementere (kielégíthető formulák) NP-teljes. (10. ea)
+- **HAMIS** – Tudjuk, hogy Taut NP-beli. — Taut coNP-teljes; ha NP-beli lenne, NP = coNP következne. (10. ea)
+- **IGAZ** – Ha egy coNP-teljes nyelv NP-beli, akkor NP = coNP. — Tétel az előadásról. (10. ea)
+- **HAMIS** – Tudjuk, hogy léteznek NP-köztes nyelvek. — Csak ha P ≠ NP (Ladner-tétel), ezt pedig nem tudjuk. (10. ea) ★ 1. lap
+- **IGAZ** – Ha P ≠ NP, akkor létezik NP-köztes nyelv. — Ladner-tétel. (10. ea)
+- **IGAZ** – PRÍMEK ∈ coNP — Egy nemtriviális osztó cáfolja a prímséget. (10. ea) ★ 4. lap
+- **IGAZ** – PRÍMEK ∈ P — AKS-prímteszt (2002). (10. ea)
+- **IGAZ** – P ⊆ NP ∩ coNP — P ⊆ NP és P = coP ⊆ coNP. (10. ea)
+- **IGAZ** – A Teljes párosítás (páros gráfban) P-beli. — Magyar módszer. (10. ea)
+- **IGAZ** – Az NP-köztes nyelv olyan NP-beli nyelv, ami nem P-beli és nem NP-teljes. — Definíció. (10. ea)
+- **HAMIS** – Tudjuk, hogy NP = coNP. — Nyitott kérdés, sejtés: NP ≠ coNP. (A vizsgán coNP = NP̄ szerepelt, az is hamis.) (10. ea) ★ kérdésbank-változat
+
+### Tár, PSPACE
+
+- **IGAZ** – Az offline Turing-gépek nem írhatják át az első szalagjuk tartalmát. — Az első (bemeneti) szalag csak olvasható. (11. ea) ★ 1. lap, 2. lap, 4. lap
+- **IGAZ** – A számító offline TG utolsó szalagja csak írható. — Ez a kimeneti szalag. (11. ea)
+- **HAMIS** – Minden szófüggvényt kiszámító offline TG-nek legfeljebb 3 szalagja van. — A munkaszalagok száma tetszőleges. (11. ea) ★ 3. lap
+- **HAMIS** – Az offline TG többlet tárigényébe beleszámítanak a bemeneti szalag cellái. — Csak azok a cellák, amelyeken valamelyik munkaszalag feje járt. (11. ea)
+- **HAMIS** – Minden f : ℕ → ℝ₀⁺ függvényre SPACE(f(n)) ⊆ TIME(f(n)). — Tárral exponenciálisan sok lépés is járhat: pl. SPACE(log n)-ben vannak olyan nyelvek, amelyekhez a teljes inputot végig kell olvasni, erre log n idő nem elég. Ismert: SPACE(f) ⊆ TIME(2^O(f)). A mintán is hamis van jelölve, a razak1989-féle kérdésbankban tévesen igaz szerepel. (11. ea) ★ 1. lap
+- **IGAZ** – NP ⊆ PSPACE — Időkorlát egyben tárkorlát is. (11. ea)
+- **IGAZ** – Ha f(n) ≥ log n, akkor NSPACE(f(n)) ⊆ SPACE(f²(n)). — Savitch-tétel. (11. ea) ★ 4. lap
+- **IGAZ** – PSPACE = NPSPACE — Savitch-tétel következménye. (11. ea)
+- **HAMIS** – Tudjuk, hogy L = NL. — Nyitott kérdés. (11. ea)
+- **IGAZ** – NL = coNL — Immerman–Szelepcsényi-tétel. (11. ea)
+- **IGAZ** – NL ⊆ P — Elérhetőségi módszer a polinom méretű konfigurációs gráfon. (11. ea)
+- **IGAZ** – P ⊊ EXPTIME (valódi tartalmazás) bizonyított. — Hierarchia-tétel (I). (11. ea)
+- **IGAZ** – NL ⊊ PSPACE (valódi tartalmazás) bizonyított. — Hierarchia-tétel (I). (11. ea)
+- **HAMIS** – Tudjuk, hogy P ≠ PSPACE. — Csak sejtés. (11. ea)
+- **IGAZ** – Elér ∈ SPACE(log² n) — ÚT(x,y,i) rekurzió, O(log n) darab O(log n) hosszú hármas. (11. ea)
+- **IGAZ** – Elér ∈ NL — Nemdeterminisztikus lépegetés, a lépésszám számolásával. (11. ea)
+- **IGAZ** – Elér NL-teljes a logaritmikus tárral történő visszavezetésre nézve. — Konfigurációs gráf log tárral előállítható. (11. ea)
+- **IGAZ** – Ha egy NL-teljes nyelv L-beli, akkor L = NL. — L zárt a log táras visszavezetésre. (11. ea)
+- **IGAZ** – Minden TG-hez megadható vele ekvivalens offline TG. — Az inputot átmásolja egy munkaszalagra. (11. ea)
+- **IGAZ** – L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME — Hierarchia-tétel (II). (11. ea)
+- **IGAZ** – QSAT (igaz teljesen kvantifikált Boole-formulák) PSPACE-teljes. — Tétel a 12. előadásról. (12. ea)
+- **IGAZ** – A Földrajzi játék PSPACE-teljes. — QSAT (alternáló, KNF magú) ≤ₚ Földrajzi játék. (12. ea)
+- **IGAZ** – Az 1-típusú szóprobléma PSPACE-teljes. — Bizonyítás nélkül kimondva. (12. ea)
+- **HAMIS** – Egy teljesen kvantifikált Boole-formula igazságértéke függ a változókiértékeléstől. — Zárt, minden változó kötött. (12. ea)
+- **IGAZ** – A Helyben elfogadás probléma PSPACE-teljes. — Tétel a 12. előadásról. (12. ea)
+
+### Korábbi vizsgalapok igaz/hamis feladatai eredeti sorrendben
+
+A négy korábbi vizsgalap (a mintavizsga PDF 1–4. oldala) igaz/hamis feladata, az eredeti sorrendben, a helyes válasszal.
+
+**1. lap**
+
+1. **HAMIS** – A (¬x ∧ y) ∨ (x ∧ ¬y ∧ z) formula konjunktív normálformájú.
+2. **HAMIS** – Ha p 2-aritású predikátumszimbólum, x és y individuumváltozók, akkor p(x, p(y, x)) elsőrendű formula.
+3. **IGAZ** – 10·log₂ n = Θ(log₃ n)
+4. **HAMIS** – Legyen M = ⟨Q,Σ,Γ,δ,q₀,qᵢ,qₙ⟩ NTG. Ekkor bármely q ∈ Q∖{qᵢ,qₙ}, a ∈ Γ esetén |δ(q,a)| ≥ 1.
+5. **IGAZ** – Minden nemdeterminisztikus Turing-géphez készíthető vele ekvivalens determinisztikus Turing-gép.
+6. **IGAZ** – {0,1}* hatványhalmaza kontinuum számosságú.
+7. **IGAZ** – Ha L felismerhető veremautomatával, akkor Turing-géppel is.
+8. **IGAZ** – Minden lineárisan korlátolt automatával eldönthető nyelv generálható 0-típusú grammatikával.
+9. **HAMIS** – Legyen V = {p, q, r} rendezett ábécé, p < q < r. V* hossz-lexikografikus rendezésében qqpqp előbb van, mint qrrp.
+10. **HAMIS** – Ha L ∈ RE és L ≤ L′, akkor L′ ∈ RE.
+11. **IGAZ** – Ha L NP-teljes, akkor minden NP-beli nyelv visszavezethető rá.
+12. **IGAZ** – Ha a G egyszerű gráf 4-színezhető, akkor 7-színezhető is.
+13. **IGAZ** – Ha a 10 csúcsú G egyszerű gráfban van 6 méretű klikk, akkor G minden lefogó ponthalmaza legalább 5 elemű.
+14. **IGAZ** – Ha készítünk egy az IHK nyelvet polinom időben eldöntő determinisztikus TG-t, akkor P = NP.
+15. **HAMIS** – A Részgráfizomorfizmus nyelv eldönthetetlen.
+16. **IGAZ** – A TSP nyelv (van-e ≤ K súlyú H-kör) NP-teljes.
+17. **HAMIS** – Tudjuk, hogy léteznek NP-köztes nyelvek.
+18. **IGAZ** – Ha L̄ NP-teljes, akkor L coNP-teljes.
+19. **HAMIS** – Minden f : ℕ → ℝ₀⁺ függvényre SPACE(f(n)) ⊆ TIME(f(n)).
+20. **IGAZ** – Az offline Turing-gépek nem írhatják át az első szalagjuk tartalmát.
+
+**2. lap**
+
+1. **HAMIS** – x → y → z ∼₀ (x → y) → z
+2. **HAMIS** – Ha f 2-aritású függvényszimbólum, x és y individuumváltozók, akkor ∀x f(x, y) elsőrendű formula.
+3. **IGAZ** – Ha f, g : ℕ → ℝ₀⁺ és lim f(n)/g(n) = 2/3, akkor f(n) = Ω(g(n)).
+4. **HAMIS** – Ha egy NTG-nek u-n van nem termináló és elfogadó konfigurációban végződő számítása is, akkor u ∉ L(M).
+5. **HAMIS** – Ha A valódi részhalmaza a B halmaznak, akkor B-nek nagyobb a számossága, mint A-nak.
+6. **HAMIS** – RE ⊆ R
+7. **IGAZ** – Ha L ∉ R és L ≤ L′, akkor L′ ∉ R.
+8. **IGAZ** – Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggő.
+9. **HAMIS** – Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű.
+10. **IGAZ** – Ha tudunk Részletösszeg-et polinom időben eldöntő DTG-t készíteni, akkor minden NP-beli nyelvhez is készíthető polinom idejű DTG.
+11. **IGAZ** – Minden NP-teljes nyelv eldönthető determinisztikus Turing-géppel.
+12. **IGAZ** – Tudjuk, hogy P ⊆ NP.
+13. **HAMIS** – Tudjuk, hogy a Gráfizomorfizmus nyelv NP-teljes.
+14. **HAMIS** – coNP = NP̄ (az NP osztály halmazelméleti komplementere).
+15. **IGAZ** – Az offline Turing-gépek nem írhatják át az első szalagjuk tartalmát.
+
+**3. lap**
+
+1. **IGAZ** – Minden Chomsky-normálformájú grammatika egyben hossz-nemcsökkentő is.
+2. **IGAZ** – A G = ({S,A,B,C},{x,y,z},S,{S→AB, A→AB|x, B→CB|y|z, BC→SC|BA}) grammatika Kuroda-normálformájú.
+3. **HAMIS** – F ⊨₀ φ pontosan akkor, ha F ∪ {φ} kielégíthető.
+4. **HAMIS** – A ∀x∃y P(x, y) → Q(x) elsőrendű formula zárt.
+5. **IGAZ** – Ha az M = (Q,{0,1},{0,1,⊔,x},δ,q₀,qᵢ,qₙ) DTG az 1101 inputon elérte a 01qᵢ⊔x01 konfigurációt, akkor 1101 ∈ L(M).
+6. **HAMIS** – Minden Turing-felismerhető nyelv egyúttal Turing-eldönthető is.
+7. **HAMIS** – Egy NTG pontosan akkor fogad el egy u szót, ha u minden lehetséges számítása elfogadó konfigurációban végződik.
+8. **HAMIS** – Minden O(f(n)) időkorlátos NTG-hez létezik vele ekvivalens O(f²(n)) időkorlátos DTG.
+9. **HAMIS** – RE zárt a komplementer-képzésre.
+10. **IGAZ** – Ha L₁ ≤ L₂ és L₂ ∈ R, akkor L₁ ∈ R.
+11. **IGAZ** – Ítéletkalkulusbeli φ, ψ formulákról algoritmikusan eldönthető, hogy φ ∼₀ ψ.
+12. **IGAZ** – Minden f : ℕ → ℕ esetén TIME(f(n)) ⊆ NTIME(f(n)).
+13. **HAMIS** – A 2Színezés probléma NP-teljes.
+14. **IGAZ** – A Részletösszeg probléma polinom időben visszavezethető a 3SAT problémára.
+15. **HAMIS** – Minden szófüggvényt kiszámító offline TG-nek legfeljebb 3 szalagja van.
+
+**4. lap (elővizsga)**
+
+1. **HAMIS** – 5n² + 3n + 7 = O((4/5)ⁿ)
+2. **IGAZ** – Tegyük fel, hogy valamely f, g : ℕ → ℝ₀⁺ függvényekre lim f(n)/g(n) = 7/4. Ekkor f(n) = Ω(g(n)).
+3. **HAMIS** – Ha A valódi részhalmaza a B halmaznak, akkor B-nek nagyobb a számossága, mint A-nak.
+4. **HAMIS** – Ha f 2-aritású függvényszimbólum, x és y individuumváltozók, akkor ∀x f(x, y) elsőrendű formula.
+5. **HAMIS** – x → y → z ∼₀ (x → y) → z
+6. **HAMIS** – Ha egy NTG-nek u-n van nem termináló számítása, akkor u ∉ L(M).
+7. **HAMIS** – RE ⊆ R
+8. **IGAZ** – Ha L ∉ R és L ≤ L′, akkor L′ ∉ R.
+9. **HAMIS** – Lₕ komplementere felismerhető Turing-géppel.
+10. **IGAZ** – Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggő.
+11. **IGAZ** – Minden NP-teljes nyelv eldönthető determinisztikus Turing-géppel.
+12. **HAMIS** – Ha a 10 csúcsú G egyszerű gráfban van 6 méretű független ponthalmaz, akkor G minden lefogó ponthalmaza legalább 4 elemű.
+13. **HAMIS** – Ha a G egyszerű gráf 4-színezhető, akkor 3-színezhető is.
+14. **IGAZ** – Ha tudunk Részletösszeg-et polinom időben eldöntő DTG-t készíteni, akkor minden NP-beli nyelvhez is készíthető polinom idejű DTG.
+15. **IGAZ** – Tudjuk, hogy P ⊆ NP.
+16. **HAMIS** – Tudjuk, hogy a Gráfizomorfizmus nyelv NP-teljes.
+17. **IGAZ** – PRÍMEK ∈ coNP
+18. **HAMIS** – coNP = NP̄ (az NP osztály halmazelméleti komplementere).
+19. **IGAZ** – Az offline Turing-gépek nem írhatják át az első szalagjuk tartalmát.
+20. **IGAZ** – Ha f(n) ≥ log n, akkor NSPACE(f(n)) ⊆ SPACE(f²(n)).
