@@ -5,100 +5,179 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Számelm II – igaz/hamis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: egy vizsgalap, amit tollal töltesz ki – nyugodt, pontos, tanulós.
-IDEA: a papíros „igaz | hamis” jelölőnégyzetek + egy Turing-szalag, aminek cellái a kérdések.
-PICTURE: a szalag-csík (cellánként egy állítás, a fej az aktuálison) és maga a kitöltendő lap.
-COLOUR and TYPE: fehér papír, fekete tinta, golyóstoll-kék a jelöléshez, javító-piros és zöld az értékeléshez; Schibsted Grotesk.
-LAYOUT: fejléc + módválasztó, alatta a szalag, alatta egy oszlopban a lap.
+VOICE: vizsgalap és Turing-gép egyszerre – nyugodt, pontos, tanulós.
+IDEA: a kérdések egy TG szalagjának cellái; a fej (qₖ) a jelenlegi kérdésen áll, a cellákba I/H kerül.
+PICTURE: a ragadós szalag-sáv felül, alatta a kitöltendő lap, mellette egy „jegyzetlap” az elmélettel.
+COLOUR and TYPE: papírfehér, tinta, golyóstoll-kék a jelöléshez, javító-piros és zöld az értékeléshez; Schibsted Grotesk + JetBrains Mono a szalagon.
+LAYOUT: fejléc, módválasztó, szűrők, ragadós szalag; alatta kétoszlopos rács (kérdés | elmélet), mobilon az elmélet alulról felhúzható panel.
 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121418);--paper:light-dark(#ffffff,#1a1d23);--ink:light-dark(#15171c,#eceef2);
---mute:light-dark(#5d636e,#9aa1ad);--line:light-dark(#dfe2e7,#2c313a);--soft:light-dark(#f3f4f6,#20242b);
---pen:light-dark(#2342e6,#7d93ff);--penbg:light-dark(#eaeeff,#232b52);
---ok:light-dark(#0b7a54,#4fd1a0);--okbg:light-dark(#e4f5ee,#163128);
---bad:light-dark(#c9341f,#ff7a66);--badbg:light-dark(#fdeae6,#3a1e1a)}
+--bg:light-dark(#f6f7f9,#0f1115);--paper:light-dark(#ffffff,#181b21);--ink:light-dark(#14161b,#eceef2);
+--mute:light-dark(#5d636e,#9aa1ad);--line:light-dark(#e1e4e9,#2b3038);--soft:light-dark(#f2f4f7,#1f232a);
+--pen:light-dark(#2342e6,#8197ff);--penbg:light-dark(#e9edff,#222a52);
+--ok:light-dark(#0b7a54,#4fd1a0);--okbg:light-dark(#e3f5ec,#15302a);
+--bad:light-dark(#c9341f,#ff7a66);--badbg:light-dark(#fdebe7,#3a1e1a);
+--note:light-dark(#fffbea,#22201a);--noteline:light-dark(#f0e3a6,#4a4330);
+--shadow:0 1px 2px rgb(0 0 0/.05),0 8px 24px -12px rgb(0 0 0/.12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 64px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
-.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 button{font:inherit;color:inherit;cursor:pointer}
-.mode{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:500}
-.mode[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.mode .n{opacity:.65;font-weight:400;margin-left:4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
-.chip{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
-.chip[aria-pressed=true]{background:var(--penbg);border-color:var(--pen);color:var(--pen);font-weight:500}
 :focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px)}
+header.top{padding:clamp(22px,3.5vw,40px) 0 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.kpi{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.kpi div{display:grid;line-height:1.2}.kpi b{font-size:22px}.kpi span{font-size:13px;color:var(--mute)}
+/* módok */
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.mode{min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:transparent;font-weight:600;display:grid;place-items:center;line-height:1.15;text-align:center}
+.mode small{font-weight:400;color:var(--mute);font-size:13px}
+.mode[aria-pressed=true]{background:var(--paper);box-shadow:var(--shadow)}
+.mode[aria-pressed=true] small{color:var(--pen)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.filters details{position:relative}
+.filters summary{list-style:none;min-height:40px;display:flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-weight:500}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary::after{content:"▾";color:var(--mute)}
+.filters details[open] summary::after{content:"▴"}
+.pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(560px,92vw);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:14px}
+.chip[aria-pressed=true]{background:var(--penbg);border-color:var(--pen);color:var(--pen);font-weight:600}
+.chip .c{color:var(--mute);font-weight:400;margin-left:4px}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
 /* szalag */
-.tape{display:flex;gap:0;overflow-x:auto;margin:0 0 22px;padding:14px 0 6px;scroll-snap-type:x proximity}
-.cell{flex:none;width:38px;height:38px;border:1.5px solid var(--ink);margin-left:-1.5px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--paper);position:relative;scroll-snap-align:center}
-.cell.on{background:var(--penbg);color:var(--pen)}
-.cell.ok{background:var(--okbg);color:var(--ok)}.cell.bad{background:var(--badbg);color:var(--bad)}
-.cell.head::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:8px solid var(--pen)}
-.tape .end{flex:none;width:38px;height:38px;display:grid;place-items:center;color:var(--mute)}
-/* lap */
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px)}
-.sheethead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
-.sheethead b{font-size:20px}
-.cols{display:grid;grid-template-columns:44px 44px 1fr;gap:0 10px;font-size:13px;color:var(--mute);padding:0 0 6px;border-bottom:1px solid var(--line)}
-.q{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
-.q:last-child{border-bottom:0}
-.box{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--pen);line-height:1}
+.tapebar{position:sticky;top:0;z-index:20;margin-top:14px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tapein{display:flex;align-items:center;gap:10px;padding:6px 0 8px}
+.tnav{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:18px}
+.tnav:disabled{opacity:.35;cursor:default}
+.tape{flex:1;display:flex;overflow-x:auto;padding:30px 2px 2px;scrollbar-width:thin}
+.cell{flex:none;width:44px;height:44px;border:1.5px solid var(--ink);margin-left:-1.5px;background:var(--paper);position:relative;display:grid;place-items:center;font:700 18px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);padding:0}
+.cell:first-child{margin-left:0}
+.cell i{position:absolute;right:3px;bottom:2px;font:500 9px/1 "JetBrains Mono",monospace;font-style:normal;color:var(--mute)}
+.cell.on{color:var(--pen);background:var(--penbg)}
+.cell.ok{color:var(--ok);background:var(--okbg)}.cell.bad{color:var(--bad);background:var(--badbg)}
+.cell.head{box-shadow:0 0 0 2px var(--pen) inset;z-index:1}
+.cell.head::before{content:attr(data-q);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--pen);color:#fff;font:700 11px/1 "JetBrains Mono",monospace;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.cell.head::after{content:"";position:absolute;bottom:calc(100% + 1px);left:50%;margin-left:-5px;border:5px solid transparent;border-top:6px solid var(--pen)}
+.tend{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mute);font:700 18px "JetBrains Mono",monospace;border:1.5px dashed var(--line);margin-left:-1.5px}
+.tstate{flex:none;font:500 13px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap}
+/* rács */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;padding:20px 0 90px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.sheet{padding:clamp(14px,2.6vw,26px)}
+.sh{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sh b{font-size:19px}
+.meta{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:44px 44px 1fr;gap:0 10px;font-size:13px;color:var(--mute);padding:0 10px 6px;border-bottom:1px solid var(--line)}
+.q{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:4px 10px;padding:12px 10px;border-bottom:1px solid var(--line);align-items:start;border-radius:10px;scroll-margin-top:160px}
+.q:last-of-type{border-bottom:0}
+.q.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--pen)}
+.box{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:7px;background:var(--paper);display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--pen);line-height:1;padding:0}
 .box[aria-pressed=true]::after{content:"✕"}
 .q.ok .box[aria-pressed=true]{color:var(--ok)}.q.bad .box[aria-pressed=true]{color:var(--bad)}
-.q .box.key{box-shadow:0 0 0 3px var(--ok) inset}
-.txt{padding-top:9px}
-.num{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px}
+.box.key{box-shadow:0 0 0 3px var(--ok) inset}
+.txt{padding-top:9px;cursor:pointer}
+.num{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px;font-family:"JetBrains Mono",monospace;font-size:14px}
 .tag{display:inline-block;font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
-.why{grid-column:3;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--soft);margin-top:4px}
-.why .v{font-weight:700}.q.ok .why .v{color:var(--ok)}.q.bad .why .v,.q.skip .why .v{color:var(--bad)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
-.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.star{color:#c08a00}
+.why{grid-column:3;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);margin-top:4px}
+.v{font-weight:800}.ok .v,.fb.ok .v{color:var(--ok)}.bad .v,.fb.bad .v{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:11px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700}
 .btn.ghost{background:transparent;color:var(--ink)}
-.score{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.result{display:flex;flex-wrap:wrap;gap:18px;align-items:end;padding:16px 0 18px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.result p{margin:0;color:var(--mute);max-width:46ch}
-/* gyakorló kártya */
-.card .stmt{font-size:clamp(20px,3.2vw,26px);line-height:1.35;font-weight:500;margin:6px 0 22px;min-height:3em;text-wrap:pretty}
-.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{min-height:64px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);font-size:20px;font-weight:700}
-.big kbd{font:inherit;font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.btn kbd,.big kbd{font:500 12px "JetBrains Mono",monospace;opacity:.65;margin-left:8px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 28px;align-items:center;padding:6px 0 18px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.score{font:800 clamp(44px,7vw,64px)/1 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.score small{font-size:.4em;color:var(--mute)}
+.result p{margin:6px 0 0;color:var(--mute);max-width:46ch}
+.tb{display:grid;gap:5px;font-size:13px}
+.tb div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center}
+.tb .tr{height:8px;border-radius:4px;background:var(--badbg);overflow:hidden}
+.tb .tr i{display:block;height:100%;background:var(--ok)}
+.tb .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+/* kártya */
+.card .stmt{font-size:clamp(21px,2.8vw,27px);line-height:1.38;font-weight:500;margin:10px 0 24px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{min-height:68px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);font-size:21px;font-weight:700}
+.big:not(:disabled):hover{background:var(--soft)}
 .big.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.big.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
-.fb{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--soft)}
-.fb .v{font-weight:800}.fb.ok .v{color:var(--ok)}.fb.bad .v{color:var(--bad)}
-.stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
 .stats b{color:var(--ink)}
-.empty{color:var(--mute);padding:28px 0;text-align:center}
-.foot{color:var(--mute);font-size:13px;margin-top:22px}
-@media(max-width:600px){.chip{min-height:32px;font-size:13px;padding:3px 10px}.modes .mode{padding:8px 12px}.q{grid-template-columns:44px 44px minmax(0,1fr)}.why{grid-column:1/-1}.cols span:last-child{display:none}}
-@media(prefers-reduced-motion:no-preference){.cell.head{transition:background .2s}.fb,.why{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
+.empty{color:var(--mute);padding:40px 20px;text-align:center}
+/* elmélet */
+.theory{position:sticky;top:96px;background:var(--note);border:1px solid var(--noteline);border-radius:16px;box-shadow:var(--shadow);max-height:calc(100vh - 116px);display:flex;flex-direction:column}
+.th{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--noteline);border-radius:16px 16px 0 0;background:transparent;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:default}
+.th b{font-size:15px}.th span{font-size:12px;color:var(--mute);font-family:"JetBrains Mono",monospace}
+.tbody{overflow:auto;padding:12px 16px 16px;font-size:14.5px;line-height:1.5}
+.tc+.tc{margin-top:14px;padding-top:14px;border-top:1px dashed var(--noteline)}
+.tc h3{font-size:16px;margin:0 0 6px;line-height:1.25}
+.tc .r{font-size:12px;color:var(--mute);font-family:"JetBrains Mono",monospace;margin-top:8px}
+.tc ul{margin:6px 0;padding-left:18px}.tc li{margin:3px 0}.tc p{margin:6px 0}
+.gate{display:grid;gap:10px;justify-items:start;color:var(--mute);font-size:14.5px}
+.gate ul{margin:0;padding-left:18px;color:var(--ink)}
+.foot{color:var(--mute);font-size:13px;padding:0 0 30px}
+@media(max-width:980px){
+ .grid{grid-template-columns:minmax(0,1fr);padding-bottom:120px}
+ .theory{position:fixed;top:auto;left:8px;right:8px;bottom:8px;max-height:62vh;z-index:40;transition:transform .25s ease}
+ .theory.closed{transform:translateY(calc(100% - 52px))}
+ .th{cursor:pointer;min-height:52px}
+ .th::after{content:"▴";color:var(--mute)}.theory:not(.closed) .th::after{content:"▾"}
+}
+@media(max-width:600px){
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi{display:none}
+ .q{grid-template-columns:44px 44px minmax(0,1fr);padding:10px 4px}
+ .why{grid-column:1/-1}
+ .cols span:last-child{display:none}
+ .tb div{grid-template-columns:7.5em minmax(0,1fr) 2.6em}
+ .result{grid-template-columns:1fr}
+ .tnav{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.fb,.why,.tc{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
+@media(prefers-reduced-motion:reduce){.theory{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Igaz vagy hamis?</h1>
-<p class="sub">A számításelmélet alapjai II. – gyakorló az 1. vizsgafeladathoz. Az állítások az előadásdiák és a korábbi vizsgalapok alapján készültek (★ = korábbi vizsgán szerepelt), mindegyikhez van magyarázat és diasor-hivatkozás.</p>
-<div class="modes" role="group" aria-label="Mód">
-<button class="mode" data-m="exam">Vizsga-szimuláció<span class="n">20 kérdés</span></button>
-<button class="mode" data-m="practice">Gyakorlás<span class="n">egyesével</span></button>
-<button class="mode" data-m="minta">Korábbi vizsgák<span class="n" id="bn">4 lap</span></button>
-<button class="mode" data-m="wrong">Hibáim<span class="n" id="wn">0</span></button>
+<header class="top">
+ <div>
+  <h1>Igaz vagy hamis?</h1>
+  <p class="sub">A számításelmélet alapjai II. – gyakorló az 1. vizsgafeladathoz. Minden állításhoz magyarázat és a kapcsolódó elmélet tartozik; ★ = korábbi vizsgán szerepelt.</p>
+ </div>
+ <div class="kpi" aria-label="Összesítés"><div><b id="k-all">0</b><span>állítás</span></div><div><b id="k-past">0</b><span>★ korábbi</span></div><div><b id="k-wrong">0</b><span>mentett hiba</span></div></div>
+</header>
+<nav class="modes" role="group" aria-label="Mód">
+ <button class="mode" data-m="exam">Vizsga-szimuláció<small>20 állítás, beadással</small></button>
+ <button class="mode" data-m="practice">Gyakorlás<small>egyesével, azonnal</small></button>
+ <button class="mode" data-m="minta">Korábbi vizsgák<small>4 eredeti lap</small></button>
+ <button class="mode" data-m="wrong">Hibáim<small id="wn">0 mentett</small></button>
+</nav>
+<div class="filters" id="filters"></div>
 </div>
-<div class="chips" id="chips" role="group" aria-label="Témák"></div>
-<div class="tape" id="tape" aria-hidden="true"></div>
-<main id="app"></main>
-<p class="foot">Gyorsbillentyűk gyakorláskor: <b>I</b> = igaz, <b>H</b> = hamis, <b>Enter</b> = következő. A hibás válaszokat a böngésződ megjegyzi (Hibáim). „ea” = előadás sorszáma.</p>
+<div class="tapebar"><div class="wrap tapein">
+ <button class="tnav" id="tprev" aria-label="Előző kérdés">◀</button>
+ <div class="tape" id="tape" aria-label="Haladás"></div>
+ <button class="tnav" id="tnext" aria-label="Következő kérdés">▶</button>
+ <span class="tstate" id="tstate"></span>
+</div></div>
+<div class="wrap">
+<div class="grid">
+ <main id="app"></main>
+ <aside class="theory closed" id="theory" aria-live="polite"></aside>
+</div>
+<p class="foot">Gyakorlás: <b>I</b> igaz · <b>H</b> hamis · <b>Enter</b> következő · <b>E</b> elmélet. Vizsgalap: <b>↑/↓</b> vagy a szalag a kérdések közt, <b>I/H</b> jelöl. A hibákat a böngésződ jegyzi meg. „ea” = előadás.</p>
 </div>
 <script>
 {
 const T={l0:"Nulladrendű logika",l1:"Elsőrendű logika",as:"Aszimptotika",tg:"Turing-gépek",sz:"Számosság",el:"Eldönthetőség",ch:"Chomsky, LKA",np:"P, NP",pr:"NP-teljes problémák",co:"coNP, köztes",ta:"Tár, PSPACE"};
-// [téma, állítás, igaz?, magyarázat, előadás, mintavizsgában?]
+// [téma, állítás, igaz?, magyarázat, előadás, (régi jelző)]
 const Q=[
 ["l0","A (¬x ∧ y) ∨ (x ∧ ¬y ∧ z) formula konjunktív normálformájú.",0,"Ez DNF: a fő összekötő ∨, a tagjai elemi konjunkciók.",1,1],
 ["l0","Az x ∨ ¬y ∨ z formula egyszerre KNF (1 tagú) és DNF (3 tagú).",1,"Egy klóz önmagában 1-tagú KNF, és minden literál egy elemi konjunkció, így 3-tagú DNF is.",1],
@@ -312,7 +391,7 @@ const Q=[
 ["ch","Minden lineárisan korlátolt automatával eldönthető nyelv környezetfüggetlen.",0,"Az LKA-val felismerhető nyelvek az 1-típusúak (környezetfüggők), és 𝓛₂ ⊊ 𝓛₁: pl. {aⁿbⁿcⁿ} LKA-val eldönthető, de nem környezetfüggetlen. (A vizsgán „környezetfüggő” szerepelt, az igaz; a kérdésbankban elírással ez a változat van, tévesen igaz válasszal.)",7],
 ["co","Tudjuk, hogy NP = coNP.",0,"Nyitott kérdés, sejtés: NP ≠ coNP. (A vizsgán coNP = NP̄ szerepelt, az is hamis.)",10]
 ];
-const DATA=Q.map((q,i)=>({id:i,t:q[0],s:q[1],a:!!q[2],w:q[3],ea:q[4],m:!!q[5]}));
+const DATA=Q.map((q,i)=>({id:i,t:q[0],s:q[1],a:!!q[2],w:q[3],ea:q[4]}));
 const LAPOK={
 1:["A (¬x ∧ y)","p(x, p(y, x))","10·log₂ n","|δ(q,a)| ≥ 1","Minden nemdeterminisztikus Turing-géphez","hatványhalmaza kontinuum","felismerhető veremautomatával","generálható 0-típusú","qqpqp","Ha L ∈ RE és L ≤ L′","Ha L NP-teljes, akkor minden NP-beli","7-színezhető","6 méretű klikk","IHK nyelvet polinom","Részgráfizomorfizmus nyelv eldönthetetlen","A TSP nyelv","léteznek NP-köztes","Ha L̄ NP-teljes","SPACE(f(n)) ⊆ TIME","nem írhatják át"],
 2:["x → y → z ∼₀ (x → y) → z","∀x f(x, y) elsőrendű","lim f(n)/g(n) = 2/3","nem termináló és elfogadó","valódi részhalmaza a B","RE ⊆ R","Ha L ∉ R és L ≤ L′","eldönthető nyelv környezetfüggő","6 méretű független ponthalmaz, akkor G minden","Ha tudunk Részletösszeg","Minden NP-teljes nyelv eldönthető","Tudjuk, hogy P ⊆ NP.","Gráfizomorfizmus nyelv NP-teljes","coNP = NP̄","nem írhatják át"],
@@ -324,127 +403,254 @@ const SHEET={};for(const n in LAPOK){SHEET[n]=LAPOK[n].map(k=>{const d=findKey(k
 const BANKX=["p(x, y, x)","környezetfüggetlen.","Tudjuk, hogy NP = coNP."];BANKX.forEach(k=>{const d=findKey(k);if(d)d.bx=1});
 const past=d=>!!(d.lap||d.bx);
 const BANKN=DATA.filter(past).length;
+
+// ---- elméleti kártyák
+const TH={
+KNF:{t:"Literál, klóz, KNF, DNF, kKNF",r:"1. ea, p.81 · 8. ea, p.98",b:`<ul><li><b>Literál:</b> x vagy ¬x (x ítéletváltozó); x és ¬x komplemens pár.</li><li><b>Klóz (elemi diszjunkció):</b> ℓ₁ ∨ … ∨ ℓₙ, <b>páronként különböző alapú</b> literálokkal.</li><li><b>KNF:</b> C₁ ∧ … ∧ Cₘ (m ≥ 1), minden Cᵢ klóz. <b>DNF:</b> elemi konjunkciók diszjunkciója.</li><li><b>kKNF:</b> minden klóz <b>pontosan k</b> különböző alapú literálból áll.</li><li>Minden formulához van vele ∼₀ KNF és DNF is.</li></ul><p>Egy literál önmagában klóz és elemi konjunkció is, így x ∨ ¬y ∨ z egyszerre (1 tagú) KNF és (3 tagú) DNF.</p>`},
+SZEM0:{t:"Nulladrendű szemantika",r:"1. ea, p.44, p.76",b:`<ul><li><b>Kielégíthető:</b> van őt kielégítő I; <b>kielégíthetetlen:</b> nincs.</li><li><b>Tautológia</b> (⊨₀ φ): minden I kielégíti.</li><li><b>F ⊨₀ φ:</b> minden F-et kielégítő I kielégíti φ-t.</li><li><b>φ ∼₀ ψ:</b> φ ⊨₀ ψ és ψ ⊨₀ φ (az ítélettáblák soronként egyeznek).</li></ul><p><b>Tétel:</b> φ kielégíthetetlen ⇔ ¬φ tautológia; <b>F ⊨₀ φ ⇔ F ∪ {¬φ} kielégíthetetlen</b>.</p>`},
+PREC0:{t:"Zárójelezés, ítélettábla",r:"1. ea, p.25, p.36",b:`<ul><li>Precedencia (csökkenő): <b>¬, ∧, ∨, →</b>.</li><li>∧- és ∨-láncban a belső zárójelek elhagyhatók (asszociatívak).</li><li>Az implikáció <b>jobbra</b> zárójelez: x → y → z = x → (y → z); a → nem asszociatív.</li><li>n változónál <b>2ⁿ</b> interpretáció van, az ítélettáblának 2ⁿ sora.</li></ul>`},
+REZ:{t:"Rezolúció",r:"1. ea, p.106, p.119",b:`<p><b>Rezolvens:</b> ha C₁ = C₁′ ∨ ℓ₁ és C₂ = C₂′ ∨ ℓ₂ <b>pontosan egy</b> komplemens literálpárt (ℓ₁, ℓ₂) tartalmaz, akkor res(C₁, C₂) = C₁′ ∨ C₂′. Ha C₁ = ℓ₁ és C₂ = ℓ₂, akkor az üres klóz (□).</p><ul><li>(x ∨ y, ¬y ∨ z) → x ∨ z</li><li>(x ∨ y, ¬x ∨ ¬y) → nincs (két komplemens pár)</li></ul><p><b>Tétel:</b> S klózhalmaz kielégíthetetlen ⇔ S-ből levezethető □.</p>`},
+HORN:{t:"Horn-formulák",r:"8. ea, p.143",b:`<p><b>Horn-formula:</b> olyan KNF, amelynek minden klóza <b>legfeljebb egy pozitív</b> (negálatlan) literált tartalmaz.</p><p><b>HORNSAT ∈ P:</b> a minimális modell (I_min) építésével polinom időben eldönthető.</p>`},
+ELD0:{t:"Nulladrendű kérdések eldönthetők",r:"7. ea, p.2",b:`<p>Kielégíthető?, kielégíthetetlen?, tautológia?, φ ∼₀ ψ?, F ⊨₀ φ (véges F)? – <b>mind eldönthető</b>: véges sok (2ⁿ) interpretáció van, az ítélettáblából leolvasható. Nem hatékony, de véges.</p><p>Elsőrendben ugyanezek <b>eldönthetetlenek</b>.</p>`},
+SZINT1:{t:"Elsőrendű szintaxis: term és formula",r:"2. ea, p.13",b:`<ul><li><b>Term:</b> változó, konstans, vagy f(t₁,…,t_ar(f)), ahol tᵢ termek.</li><li><b>Atomi formula:</b> p(t₁,…,t_ar(p)), az argumentumok <b>termek</b>.</li><li>Formula még: ¬φ, (φ∘ψ), ∀xφ, ∃xφ.</li></ul><p>❌ p(x, p(y,x)): predikátum nem lehet argumentum. ❌ ∀x f(x,y): f(x,y) term, nem formula. ❌ az aritástól eltérő számú argumentum. A konstans aritása 0.</p>`},
+ZART:{t:"Szabad és kötött változók, zárt formula",r:"2. ea, p.35, p.74",b:`<ul><li>Precedencia: <b>∀, ∃, ¬, ∧, ∨, →</b> – a kvantor köt a legerősebben.</li><li>x egy előfordulása <b>kötött</b>, ha egy ∀xψ / ∃xψ részformulába esik, különben <b>szabad</b>.</li><li><b>Zárt</b> formula: minden előfordulás kötött; igazságértéke nem függ κ-tól.</li></ul><p>∀x∃y P(x,y) → Q(x) = (∀x∃y P(x,y)) → Q(x), itt Q(x)-ben x szabad: <b>nem zárt</b>.</p>`},
+SZEM1:{t:"Elsőrendű szemantika",r:"2. ea, p.38, p.81",b:`<ul><li>Interpretáció: 𝓘 = ⟨U, …⟩, ahol U <b>nemüres</b> univerzum; változókiértékelés κ: Ind → U.</li><li><b>Kielégíthető:</b> van 𝓘, κ, amiben igaz.</li><li><b>Logikailag igaz</b> (⊨ φ): <b>minden</b> 𝓘, κ-ra igaz.</li><li>φ ∼ ψ: minden 𝓘, κ-ra azonos az értékük.</li></ul><p>Pl. ∀x P(x) → P(c) logikailag igaz.</p>`},
+TORV1:{t:"Elsőrendű törvények",r:"2. ea, p.85",b:`<ul><li>¬∃x A ∼ ∀x ¬A, ¬∀x A ∼ ∃x ¬A</li><li>∀xA ∧ ∀xB ∼ ∀x(A ∧ B) – ∀ és ∨ <b>nem</b> cserélhető fel</li><li>∃xA ∨ ∃xB ∼ ∃x(A ∨ B) – ∃ és ∧ <b>nem</b> cserélhető fel</li><li>∀x∀yA ∼ ∀y∀xA; ha x nem szabad A-ban: ∀xA ∼ A</li></ul>`},
+ASZ:{t:"Aszimptotikus nagyságrend",r:"2. ea, p.109–127",b:`<ul><li><b>f = O(g):</b> ∃c > 0, N: f(n) ≤ c·g(n) minden n ≥ N-re. <b>Ω:</b> f(n) ≥ c·g(n). <b>Θ:</b> mindkettő.</li><li>f = O(g) ⇔ g = Ω(f). Θ ekvivalenciareláció, O nem szimmetrikus.</li><li><b>Határérték:</b> f/g → c > 0 ⇒ Θ; → 0 ⇒ O, de nem Ω; → ∞ ⇒ Ω, de nem O.</li><li>log_a n = Θ(log_b n); log n = O(n^c); polinom = O(cⁿ) (c > 1); dⁿ = O(cⁿ), ha c > d > 1.</li><li>f + g = Θ(max{f, g}).</li></ul>`},
+TG:{t:"Turing-gép, konfiguráció, felismerés",r:"3. ea, p.113–174",b:`<ul><li><b>TG:</b> M = ⟨Q, Σ, Γ, δ, q₀, qᵢ, qₙ⟩, Σ ⊆ Γ, <b>⊔ ∈ Γ∖Σ</b>, δ: (Q∖{qᵢ,qₙ}) × Γ → Q × Γ × {L,S,R}, <b>mindenhol értelmezett</b>.</li><li><b>Konfiguráció:</b> uqv, v ≠ ε. Kezdő: q₀u⊔. A qᵢ állapotú konfiguráció elfogadó.</li><li>L(M) = {u | q₀u⊔ ⊢* xqᵢy}. DTG-nek egy inputra <b>egyetlen</b> számítása van.</li><li>A futási idő végtelen, ha nem ér megállási konfigurációba.</li><li>Az S lépés kiváltható egy L és egy R lépéssel. A <b>Church–Turing-tézis nem tétel</b>.</li></ul>`},
+NTG:{t:"Nemdeterminisztikus TG",r:"4. ea, p.62–87",b:`<ul><li>δ: (Q∖{qᵢ,qₙ}) × Γ → <b>𝒫</b>(Q × Γ × {L,S,R}): akárhány, akár <b>0</b> átmenet (elakadás).</li><li><b>Elfogadás:</b> u ∈ L(M) ⇔ <b>van</b> elfogadó számítás; a többi lehet elutasító, elakadó vagy végtelen.</li><li><b>Eldönti</b> L-et: felismeri, és minden számítási fa véges, levelei megállási konfigurációk.</li><li><b>f(n) időkorlátos:</b> minden számítási fa legfeljebb f(n) magas (minden számítás).</li></ul>`},
+SZIM:{t:"Szimulációs tételek",r:"4. ea, p.34, p.52, p.97",b:`<ul><li><b>k szalag → 1 szalag:</b> ekvivalens TG; ha f(n) = Ω(n), akkor <b>O(f(n)²)</b> idő.</li><li><b>NTG → DTG:</b> ekvivalens DTG, <b>2^O(f(n))</b> idő (a számítási fa szélességi bejárása). O(f²) nem ismert!</li><li><b>Kétirányú → egyirányú</b> végtelen szalag: van ekvivalens.</li><li>Két TG <b>ekvivalens</b>, ha ugyanazt a nyelvet ismerik fel.</li></ul>`},
+SHORTLEX:{t:"Hossz-lexikografikus rendezés",r:"4. ea, p.92",b:`<p>u &lt; v, ha <b>|u| &lt; |v|</b>, vagy egyenlő hosszúak, és az első eltérő pozíción u betűje kisebb.</p><p>{a &lt; b}: ε, a, b, aa, ab, ba, bb, aaa, … – <b>előbb a hossz dönt</b>, ezért qrrp előbb van, mint qqpqp.</p><p>A shortlex felsorolás bijekció ℕ és Σ* között.</p>`},
+SZAM:{t:"Számosság",r:"5. ea, p.8–27",b:`<ul><li>|A| = |B|: van bijekció. |A| ≥ |B|: van injekció B → A.</li><li><b>Cantor–Bernstein–Schröder:</b> injekció mindkét irányban ⇒ bijekció.</li><li><b>Megszámlálhatóan végtelen:</b> bijekció ℕ-mel. <b>Kontinuum:</b> bijekció ℝ-rel.</li><li>|ℕ| = |ℤ| = |ℚ| = |ℕ×ℕ| = |{0,1}*|; |ℝ| = |(0,1)| = |{0,1}^ℕ| = |𝒫({0,1}*)|.</li><li>Valódi részhalmaz ≠ kisebb számosság (ℕ ⊊ ℤ).</li></ul>`},
+CANTOR:{t:"Cantor-tétel, nem felismerhető nyelvek",r:"5. ea, p.40, p.51, p.66",b:`<ul><li><b>|𝒫(H)| > |H|</b> minden H-ra (átlós módszer) ⇒ végtelen sok számosság van.</li><li>A TG-k kódjai {0,1}*-beli szavak ⇒ <b>megszámlálhatóan</b> sok TG van.</li><li>A {0,1} feletti nyelvek <b>kontinuum</b> sokan vannak ⇒ <b>létezik nem Turing-felismerhető nyelv</b>.</li></ul>`},
+KOD:{t:"TG-k kódolása",r:"5. ea, p.61",b:`<p>δ(pᵢ, Xⱼ) = (p_r, X_s, D_t) kódja: 0ⁱ10ʲ10ʳ10ˢ10ᵗ. ⟨M⟩: az átmenetkódok <b>11</b>-gyel elválasztva; ⟨M, w⟩ = ⟨M⟩<b>111</b>w.</p><p>p₁ = q₀, p_(k−1) = qᵢ, p_k = qₙ; X₁ = 0, X₂ = 1, X₃ = ⊔; D₁ = R, D₂ = S, D₃ = L.</p>`},
+RRE:{t:"R, RE és a nevezetes nyelvek",r:"5. ea, p.72–160",b:`<ul><li><b>RE:</b> TG-pel felismerhető, <b>R:</b> minden inputon megálló TG-pel eldönthető. R ⊊ RE.</li><li>L_átló ∉ RE · Lᵤ, Lₕ ∈ RE ∖ R · L̄ᵤ, L̄ₕ ∉ RE.</li><li><b>L, L̄ ∈ RE ⇒ L ∈ R.</b></li><li><b>R zárt</b> a komplementerre (qᵢ ↔ qₙ), <b>RE nem</b>.</li><li>A ⊆ B és A eldönthetetlen ⇏ B eldönthetetlen (Σ* ∈ R).</li></ul>`},
+VISSZA:{t:"Visszavezetés",r:"5. ea, p.116, p.122",b:`<p><b>L₁ ≤ L₂</b>, ha van kiszámítható f, hogy w ∈ L₁ ⇔ f(w) ∈ L₂. f-nek nem kell injektívnek vagy szürjektívnek lennie. A visszavezetés tranzitív.</p><ul><li>L₂ ∈ RE (R) ⇒ L₁ ∈ RE (R): a <b>jobb oldal</b> „jósága” öröklődik balra.</li><li>L₁ ∉ RE (R) ⇒ L₂ ∉ RE (R): a <b>bal oldal</b> „rosszasága” öröklődik jobbra.</li><li>❌ L₁ ∈ RE ⇒ L₂ ∈ RE · ❌ L₁ ∈ R ⇒ L₂ ∈ R</li></ul>`},
+RICE:{t:"Rice-tétel",r:"6. ea, p.5, p.34",b:`<p>𝒫 ⊆ RE <b>nemtriviális</b> tulajdonság (𝒫 ≠ ∅, 𝒫 ≠ RE) ⇒ L_𝒫 = {⟨M⟩ | L(M) ∈ 𝒫} <b>∉ R</b>.</p><p>Eldönthetetlen pl., hogy L(M) üres-e, véges-e, környezetfüggetlen-e, tartalmazza-e ε-t.</p>`},
+PMP:{t:"Post megfelelkezési probléma",r:"6. ea, p.40–98",b:`<p>Dominókészlet {u₁/v₁, …, uₙ/vₙ}; megoldás: dominósorozat (m ≥ 1, <b>ismétlés megengedett</b>), amire a felső és az alsó szó egyenlő.</p><p><b>L_PMP ∈ RE ∖ R</b> (Lᵤ ≤ L_MPMP ≤ L_PMP). RE, mert a sorozatok shortlex sorrendben kipróbálhatók.</p>`},
+CFG_ELD:{t:"CF grammatikák eldönthetetlen kérdései",r:"6. ea, p.100, p.129",b:`<p>Eldönthetetlen (PMP-ből): G egyértelmű-e (L_ECF ∉ R); L(G₁) ∩ L(G₂) = ∅?; L(G₁) = L(G₂)?; L(G₁) = Γ*?; L(G₁) ⊆ L(G₂)?</p><p>A determinisztikus veremautomatával felismerhető nyelvek osztálya zárt a komplementerre.</p>`},
+LOG_ELD:{t:"Elsőrendű logika eldönthetetlensége",r:"7. ea, p.12–62",b:`<ul><li><b>ValidityPred</b> (logikailag igaz formulák) <b>∉ R</b> (L_PMP ≤ ValidityPred).</li><li>UnsatPred, SatPred, EquivPred, ConsPred ∉ R.</li><li><b>UnsatPred ∈ RE</b> (elsőrendű rezolúció) ⇒ <b>SatPred ∉ RE</b>.</li><li>Nemlineáris diophantoszi egyenletek megoldhatósága eldönthetetlen (Hilbert 10.); a <b>lineáris</b> egyenlőtlenségrendszer egész megoldhatósága NP-teljes.</li></ul>`},
+SZAMITO:{t:"Szófüggvényt kiszámító TG",r:"5. ea, p.112 · 11. ea, p.13",b:`<p>M <b>kiszámítja</b> f: Σ* → Δ*-ot, ha <b>minden</b> u-ra megáll, és f(u) az <b>utolsó</b> szalagon olvasható. f <b>kiszámítható</b>, ha van ilyen TG.</p><p>Számító offline TG: az első szalag csak olvasható, az utolsó csak írható; a szalagok száma nincs korlátozva.</p>`},
+CHOM:{t:"Chomsky-hierarchia és R, RE",r:"7. ea, p.63, p.111",b:`<p><b>𝓛₃ ⊊ 𝓛_detVA ⊊ 𝓛₂ ⊊ 𝓛₁ ⊊ R ⊊ RE = 𝓛₀</b></p><ul><li>𝓛₂: veremautomata; 𝓛_detVA: determinisztikus veremautomata (nem minden CF nyelv!).</li><li>𝓛₁: 1-típusú grammatika = LKA.</li><li>𝓛₀ = RE: minden grammatikához van felismerő NTG, minden TG-hez generáló grammatika.</li></ul>`},
+LKA:{t:"Lineárisan korlátolt automata",r:"7. ea, p.83–110",b:`<p><b>LKA:</b> olyan NTG, amelynek feje nem hagyhatja el a ▷ … ◁ végjelek közötti részt (korlátos munkaterület).</p><ul><li>LKA-val felismerhető nyelvek = <b>1-típusú (környezetfüggő)</b> nyelvek.</li><li>LKA nyelve eldönthető (≤ |Q|·|u|·|Γ|^|u| konfiguráció).</li><li><b>𝓛₁ ⊊ R</b> (átlós nyelv LKA-kra); 𝓛₂ ⊊ 𝓛₁, pl. aⁿbⁿcⁿ miatt.</li></ul>`},
+NF:{t:"Normálformák, hossz-nemcsökkentő grammatika",r:"7. ea, p.88 + Formális nyelvek",b:`<ul><li><b>Hossz-nemcsökkentő:</b> minden p → q szabályra |p| ≤ |q| (+ S → ε, ha S nincs jobb oldalon). Pontosan 𝓛₁-et generálják.</li><li><b>Chomsky-NF:</b> A → BC, A → a (+ S → ε KES-sel) ⇒ hossz-nemcsökkentő.</li><li><b>Kuroda-NF:</b> A → a, A → B, A → BC, AB → CD (+ S → ε KES-sel).</li></ul>`},
+PNP:{t:"P és NP",r:"8. ea, p.5, p.16",b:`<ul><li>TIME(f) / NTIME(f): O(f) időkorlátos DTG-vel / NTG-vel eldönthető nyelvek.</li><li><b>P = ⋃ TIME(nᵏ)</b>, <b>NP = ⋃ NTIME(nᵏ)</b>.</li><li>L ∈ NP ⇔ minden igen-példányhoz van polinom méretű, polinom időben ellenőrizhető <b>tanú</b>.</li><li><b>Tudjuk:</b> P ⊆ NP, TIME(f) ⊆ NTIME(f), NTIME(f) ⊆ TIME(2^O(f)). <b>Nem tudjuk:</b> P ≠ NP.</li></ul>`},
+NPC:{t:"Polinom idejű visszavezetés, NP-teljesség",r:"8. ea, p.19–94",b:`<ul><li>L₁ ≤ₚ L₂: polinom időben kiszámítható visszavezetés. L₂ ∈ P (NP) ⇒ L₁ ∈ P (NP). Tranzitív.</li><li><b>NP-nehéz:</b> minden L′ ∈ NP-re L′ ≤ₚ L. <b>NP-teljes:</b> NP-nehéz és L ∈ NP.</li><li>Ha egy NP-teljes L ∈ P ⇒ <b>P = NP</b>.</li><li><b>Öröklődés:</b> L NP-teljes, L ≤ₚ L′, L′ ∈ NP ⇒ L′ NP-teljes.</li><li>Bármely két NP-teljes nyelv kölcsönösen visszavezethető egymásra. Minden NP-teljes nyelv eldönthető.</li></ul>`},
+SAT:{t:"SAT és változatai",r:"8. ea, p.52–154",b:`<ul><li><b>Cook–Levin:</b> SAT (kielégíthető KNF) NP-teljes.</li><li><b>3SAT</b> (és kSAT, k ≥ 3) NP-teljes: SAT ≤ₚ 3SAT.</li><li><b>2SAT ∈ P</b>: implikációs gráf – van-e komplemens pár egy erősen összefüggő komponensben?</li><li><b>HORNSAT ∈ P</b>.</li></ul>`},
+SZIN:{t:"Gráfszínezés",r:"9. ea, p.2–44",b:`<ul><li>G <b>k-színezhető</b>: csúcsai k színnel színezhetők úgy, hogy a szomszédosak eltérő színűek.</li><li>k-színezhető ⇒ k′-színezhető minden k′ ≥ k-ra (visszafelé nem: K₄).</li><li>Kₙ n-színezhető, de nem (n−1)-színezhető. Páratlan kör: 3-, de nem 2-színezhető.</li><li><b>3Színezés NP-teljes</b> (3SAT ≤ₚ). <b>2Színezés ∈ P</b> (páros gráf, BFS).</li></ul>`},
+FKL:{t:"Klikk, független, lefogó ponthalmaz",r:"9. ea, p.52–85",b:`<ul><li><b>Klikk:</b> teljes részgráf. <b>Független:</b> élmentes részgráf. <b>Lefogó:</b> minden élnek van végpontja benne.</li><li><b>S független ⇔ V∖S lefogó ⇔ S klikk a komplementer gráfban.</b></li><li>Van k-s klikk/független ⇒ van kisebb is; van k-s lefogó ⇒ van nagyobb is.</li><li>10 csúcson 6-os klikk ⇒ minden lefogó ≥ 5. 6-os független ⇒ csak annyi, hogy <b>van</b> ≤ 4-es lefogó.</li><li>Klikk, Független, Lefogó, Hipergráf lefogó: <b>NP-teljes</b>.</li></ul>`},
+HAM:{t:"Hamilton-út, -kör, TSP",r:"9. ea, p.86–136",b:`<ul><li><b>Hamilton-út/-kör:</b> a gráf <b>minden csúcsát</b> pontosan egyszer tartalmazó út/kör (irányított gráfban irányított).</li><li>HÚ (irányított, s→t), IHÚ, IHK, TSP (≤ K súlyú H-kör): mind <b>NP-teljes</b>.</li><li>SAT ≤ₚ HÚ ≤ₚ IHÚ ≤ₚ IHK ≤ₚ TSP.</li><li>Ha IHK ∈ P ⇒ P = NP.</li></ul>`},
+SZAMP:{t:"Számelméleti és további NP-teljes problémák",r:"10. ea, p.3–95",b:`<ul><li><b>Részletösszeg</b> (3SAT ≤ₚ), <b>Hátizsák</b>, <b>Partíció</b>, <b>Ládapakolás</b>: NP-teljes.</li><li><b>Lineáris diophantoszi egyenlőtlenségrendszer</b>: NP-teljes (tehát eldönthető!).</li><li><b>Részgráfizomorfizmus</b>: NP-teljes (IHK ≤ₚ).</li><li>Mind NP-teljes ⇒ bármelyik polinom időben visszavezethető bármelyikre, pl. Részletösszeg ≤ₚ 3SAT.</li></ul>`},
+ELER:{t:"Elér",r:"11. ea, p.29–93",b:`<p>Elér = {⟨G, s, t⟩ | az irányított G-ben van s-ből t-be út}.</p><ul><li>Elér ∈ TIME(n²) ⊆ P (szélességi bejárás)</li><li>Elér ∈ SPACE(log² n) (ÚT(x,y,i) rekurzió)</li><li>Elér ∈ NL, sőt <b>NL-teljes</b> (log. táras visszavezetésre)</li></ul>`},
+CO:{t:"co-osztályok",r:"10. ea, p.101–139",b:`<ul><li><b>coC = {L | L̄ ∈ C}</b> – nem az osztály halmazelméleti komplementere!</li><li><b>P = coP</b> (qᵢ ↔ qₙ). NP = coNP? <b>nem tudjuk</b> (sejtés: ≠).</li><li><b>L C-teljes ⇔ L̄ coC-teljes.</b> Unsat és Taut coNP-teljes.</li><li>Ha egy coNP-teljes L ∈ NP ⇒ NP = coNP.</li></ul>`},
+KOZTES:{t:"NP-köztes nyelvek",r:"10. ea, p.72–100",b:`<ul><li><b>NP-köztes:</b> NP-beli, nem P-beli, nem NP-teljes.</li><li><b>Ladner:</b> ha P ≠ NP, akkor létezik ilyen. Hogy van-e, <b>nem tudjuk</b>.</li><li>Jelöltek: <b>Gráfizomorfizmus</b> (Babai 2017: kvázipolinom időben, QP), <b>Prímfaktorizáció</b> (RSA).</li><li>A Részgráfizomorfizmus viszont NP-teljes.</li></ul>`},
+NPCONP:{t:"NP ∩ coNP",r:"10. ea, p.144–181",b:`<ul><li>P ⊆ NP ∩ coNP. Sejtés: P ≠ NP ∩ coNP.</li><li>Összefüggő, Teljes párosítás (Frobenius, magyar módszer): ∈ P.</li><li><b>PRÍMEK:</b> ∈ coNP (osztó a cáfolat), ∈ NP (Lucas-teszt), sőt <b>∈ P</b> (AKS, 2002).</li></ul>`},
+OTG:{t:"Offline TG, többlet tár",r:"11. ea, p.7–19",b:`<ul><li><b>Offline TG:</b> az első (bemeneti) szalag <b>csak olvasható</b>, a többi munkaszalag. Számító OTG: az utolsó szalag csak írható.</li><li>Minden TG-hez van ekvivalens OTG.</li><li><b>Többlet tárigény:</b> a munkaszalag-fejek által bejárt cellák száma (az input nem számít).</li></ul>`},
+SPACEC:{t:"Tárbonyolultsági osztályok",r:"11. ea, p.22",b:`<ul><li>SPACE(f) / NSPACE(f): O(f) többlet tárkorlátos determinisztikus / nemdeterminisztikus offline TG-vel eldönthető nyelvek.</li><li>PSPACE, NPSPACE, L = SPACE(log n), NL = NSPACE(log n).</li><li>TIME(f) ⊆ SPACE(f) (időkorlát egyben tárkorlát), de <b>SPACE(f) ⊄ TIME(f)</b>; csak SPACE(f) ⊆ TIME(2^O(f)).</li><li>NP ⊆ PSPACE.</li></ul>`},
+SAVITCH:{t:"Savitch-tétel",r:"11. ea, p.45–60",b:`<p><b>f(n) ≥ log n ⇒ NSPACE(f(n)) ⊆ SPACE(f²(n)).</b></p><ul><li>Bizonyítás: Elér ∈ SPACE(log² n) a 2^O(f) méretű konfigurációs gráfon.</li><li>Következmény: <b>PSPACE = NPSPACE</b>.</li><li>Elérhetőségi módszerrel: <b>NL ⊆ P</b>.</li></ul>`},
+HIER:{t:"Hierarchia-tétel",r:"11. ea, p.93–105",b:`<p><b>L ⊆ NL = coNL ⊆ P ⊆ NP ⊆ NPSPACE = PSPACE ⊆ EXPTIME</b></p><ul><li>Bizonyítottan valódi: <b>NL ⊊ PSPACE</b>, <b>P ⊊ EXPTIME</b>.</li><li>NL = coNL: Immerman–Szelepcsényi.</li><li><b>Nem tudjuk:</b> L = NL?, P = NP?, P = PSPACE?</li><li>Ha egy NL-teljes nyelv L-beli ⇒ L = NL.</li></ul>`},
+PSPACEC:{t:"PSPACE-teljes problémák",r:"12. ea, p.6–126",b:`<ul><li><b>TKBF:</b> minden változó kvantorral kötött, a kvantorok elöl ⇒ zárt, igazságértéke rögzített.</li><li><b>QSAT</b> (igaz TKBF-ek) PSPACE-teljes.</li><li>Földrajzi játék, 1-típusú szóprobléma, Helyben elfogadás, korlátos n×n-es go: PSPACE-teljes.</li></ul>`}
+};
+const RULES={
+l0:[[/Horn/,"HORN"],[/rezolv|rezolúci|üres klóz/i,"REZ"],[/KNF|DNF|klóz|normálform/,"KNF"],[/precedenci|zárójel|→ y →|ítélettábl/,"PREC0"],[/eldönthető/,"ELD0"]],
+l1:[[/zárt|precedencia|kötnek/i,"ZART"],[/univerzum|logikailag igaz|interpretáció/,"SZEM1"],[/^[¬∀∃].*∼/,"TORV1"]],
+as:[],
+tg:[[/lexikografikus/,"SHORTLEX"],[/ekvivalens|O\(f²|k-szalagos|egy irányban/,"SZIM"],[/NTG|nemdeterminisztikus/,"NTG"]],
+sz:[[/kód/,"KOD"],[/hatványhalmaz|P\(H\)|Turing-gép|felismerhető|bitsorozat/,"CANTOR"],[/kontinuum|megszámlálható|valódi részhalmaz|injekció|\|ℕ\||\|ℝ\|/,"SZAM"]],
+el:[[/Rice|𝒫|nyelv üres-e|üres szót/,"RICE"],[/PMP|dominó/,"PMP"],[/grammatika/,"CFG_ELD"],[/Pred|elsőrendű|diophantoszi/,"LOG_ELD"],[/szófüggvény/,"SZAMITO"],[/≤|visszavezet/,"VISSZA"]],
+ch:[[/normálform|nemcsökkentő|Kuroda/,"NF"],[/lineárisan korlátolt|LKA|𝓛₁/,"LKA"],[/zárt a komplementer/,"CFG_ELD"],[/0-típusú|veremautomat|𝓛₀|grammatikához/,"CHOM"]],
+np:[[/Részletösszeg|Hátizsák/,"SZAMP"],[/≤ₚ|NP-teljes|NP-nehéz|P = NP|IHK|visszavezet|NP-beli nyelvhez/,"NPC"],[/SAT|Cook/,"SAT"]],
+pr:[[/szín|Kₙ/i,"SZIN"],[/klikk|lefogó|független|Klikk|Hipergráf/,"FKL"],[/Hamilton|IHK|TSP/,"HAM"],[/Elér/,"ELER"],[/Gráfizomorfizmus/,"KOZTES"]],
+co:[[/köztes|Ladner|Gráfizomorfizmus|Babai/,"KOZTES"],[/PRÍMEK|párosítás|∩/,"NPCONP"]],
+ta:[[/QSAT|Földrajzi|1-típusú|Helyben|Boole/,"PSPACEC"],[/Savitch|NSPACE|NPSPACE|NL ⊆ P/,"SAVITCH"],[/offline|többlet|szalag/,"OTG"],[/Elér/,"ELER"],[/L = NL|coNL|⊊|≠ PSPACE|⊆ NL ⊆|NL-teljes/,"HIER"],[/SPACE\(f|TIME|NP ⊆ PSPACE/,"SPACEC"]]};
+const DEF={l0:"SZEM0",l1:"SZINT1",as:"ASZ",tg:"TG",sz:"SZAM",el:"RRE",ch:"CHOM",np:"PNP",pr:"SZAMP",co:"CO",ta:"HIER"};
+const theoryOf=d=>{if(!d._th){const m=[];for(const[re,k]of RULES[d.t])if(re.test(d.s)&&!m.includes(k))m.push(k);if(!m.length)m.push(DEF[d.t]);d._th=m.slice(0,2)}return d._th};
+// ---- állapot
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let wrong=new Set(store.get("szelm2-wrong",[]));
 let topics=new Set(store.get("szelm2-topics",Object.keys(T)));
+let onlyPast=store.get("szelm2-past",false),lap=store.get("szelm2-lap","1");
 let mode=store.get("szelm2-mode","exam");
-let exam=null, prac=null;
-const app=document.getElementById("app"),tape=document.getElementById("tape");
-const saveWrong=()=>{store.set("szelm2-wrong",[...wrong]);document.getElementById("wn").textContent=wrong.size};
+let exam=null,prac=null,thOpen=false,thMobileOpen=false;
+const $=id=>document.getElementById(id);
+const app=$("app"),tape=$("tape"),thEl=$("theory"),filt=$("filters");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let onlyPast=store.get("szelm2-past",false);let lap=store.get("szelm2-lap","1");
 const pool=()=>DATA.filter(d=>topics.has(d.t)&&(!onlyPast||past(d)));
-function drawChips(){
-  const c=document.getElementById("chips");
-  c.innerHTML=`<button class="chip" data-all="1" aria-pressed="${topics.size===Object.keys(T).length}">Mind</button>`+Object.entries(T).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${topics.has(k)}">${esc(v)}</button>`).join("");
-  if(mode==="minta"){c.innerHTML=Object.keys(LAPOK).map(n=>`<button class="chip" data-lap="${n}" aria-pressed="${lap===n}">${LAPNEV[n]} · ${SHEET[n].length}</button>`).join("")+`<button class="chip" data-lap="r" aria-pressed="${lap==="r"}">Véletlen 20 a bankból</button>`}
-  else c.innerHTML+=`<button class="chip" data-past="1" aria-pressed="${onlyPast}">★ Csak korábbi vizsgakérdések (${BANKN})</button>`;
-  c.style.display=mode==="wrong"?"none":"flex";
+const isExam=()=>mode==="exam"||mode==="minta";
+function saveWrong(){store.set("szelm2-wrong",[...wrong]);$("wn").textContent=wrong.size+" mentett";$("k-wrong").textContent=wrong.size}
+$("k-all").textContent=DATA.length;$("k-past").textContent=BANKN;
+// ---- szűrők
+function drawFilters(){
+  if(mode==="minta"){
+    filt.innerHTML=Object.keys(LAPOK).map(n=>`<button class="chip" data-lap="${n}" aria-pressed="${lap===n}">${LAPNEV[n]}<span class="c">${SHEET[n].length}</span></button>`).join("")+`<button class="chip" data-lap="r" aria-pressed="${lap==="r"}">Véletlen 20 a ★ kérdésekből</button>`;return}
+  if(mode==="wrong"){filt.innerHTML=`<span class="count">A rosszul megválaszolt állítások, amíg egyszer el nem találod őket.</span>`;return}
+  const all=topics.size===Object.keys(T).length;
+  filt.innerHTML=`<details id="tdet"><summary>Témák <span class="c">${all?"mind":topics.size+"/"+Object.keys(T).length}</span></summary><div class="pop">
+   <button class="chip" data-all="1" aria-pressed="${all}">Mind</button>${Object.entries(T).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${topics.has(k)}">${esc(v)}<span class="c">${DATA.filter(d=>d.t===k).length}</span></button>`).join("")}</div></details>
+   <button class="chip" data-past="1" aria-pressed="${onlyPast}"><span class="star">★</span> Csak korábbi vizsgakérdések<span class="c">${BANKN}</span></button>
+   <span class="count">${pool().length} állítás a szűrőben</span>`;
 }
-function drawTape(list,cur,state){
-  tape.innerHTML=list.map((d,i)=>{const st=state(i);return `<div class="cell ${st}${i===cur?" head":""}">${i+1}</div>`}).join("")+`<div class="end">⊔</div>`;
+filt.addEventListener("click",ev=>{
+  const b=ev.target.closest(".chip");if(!b)return;
+  if(b.dataset.lap){lap=b.dataset.lap;store.set("szelm2-lap",lap);start();return}
+  if(b.dataset.past){onlyPast=!onlyPast;store.set("szelm2-past",onlyPast);start();return}
+  if(b.dataset.all)topics=topics.size===Object.keys(T).length?new Set():new Set(Object.keys(T));
+  else if(b.dataset.t)topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t);
+  store.set("szelm2-topics",[...topics]);start(true);
+});
+// ---- szalag
+function drawTape(cells,cur,stateTxt){
+  tape.innerHTML=cells.map((c,i)=>`<button class="cell ${c.cls}${i===cur?" head":""}" data-i="${i}" data-q="q${c.n}" aria-label="${c.n}. kérdés" ${c.nav?"":"tabindex=-1"}>${c.sym}<i>${c.n}</i></button>`).join("")+`<span class="tend">⊔</span>`;
+  $("tstate").textContent=stateTxt||"";
   const h=tape.querySelector(".head");if(h)h.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  $("tprev").disabled=!isExam()||cur<=0;$("tnext").disabled=!isExam()||cur<0||cur>=cells.length-1;
 }
-function setMode(m){
-  mode=m;store.set("szelm2-mode",m);
-  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
-  drawChips();
-  if(m==="exam"||m==="minta")newExam(m==="minta");else newPractice();
+tape.addEventListener("click",ev=>{const c=ev.target.closest(".cell");if(c&&isExam()&&exam)select(+c.dataset.i,true)});
+$("tprev").onclick=()=>exam&&select(exam.sel-1,true);$("tnext").onclick=()=>exam&&select(exam.sel+1,true);
+// ---- elmélet panel
+function drawTheory(d,revealed,note){
+  if(!d){thEl.innerHTML=`<div class="th"><b>Elmélet</b></div><div class="tbody"><p class="gate">Itt jelenik meg a kérdéshez tartozó elmélet.</p></div>`;return}
+  const ks=theoryOf(d);
+  const head=`<button class="th" id="thtog"><b>Kapcsolódó elmélet</b><span>q${esc(String(d._n||""))} · ${ks.length} kártya</span></button>`;
+  let body;
+  if(!revealed){
+    body=`<div class="gate">${note?`<span>${note}</span>`:""}<span>Témák:</span><ul>${ks.map(k=>`<li>${esc(TH[k].t)}</li>`).join("")}</ul><button class="btn ghost" id="threv">Mutasd az elméletet<kbd>E</kbd></button></div>`;
+  }else body=ks.map(k=>`<section class="tc"><h3>${esc(TH[k].t)}</h3>${TH[k].b}<div class="r">${esc(TH[k].r)}</div></section>`).join("");
+  thEl.innerHTML=head+`<div class="tbody">${body}</div>`;
+  thEl.classList.toggle("closed",!thMobileOpen);
 }
-// ---- vizsga mód
-function newExam(minta){
-  const p=minta?(lap==="r"?shuffle(DATA.filter(past)).slice(0,20):SHEET[lap]):shuffle(pool()).slice(0,20);
-  exam={list:p,ans:p.map(()=>null),done:false,minta};drawExam();
+thEl.addEventListener("click",ev=>{
+  if(ev.target.closest("#threv")){thOpen=true;refreshTheory();return}
+  if(ev.target.closest("#thtog")&&matchMedia("(max-width:980px)").matches){thMobileOpen=!thMobileOpen;thEl.classList.toggle("closed",!thMobileOpen)}
+});
+function refreshTheory(){
+  if(isExam()){if(!exam||!exam.list.length)return drawTheory(null);const d=exam.list[exam.sel];d._n=exam.sel+1;
+    drawTheory(d,exam.done||thOpen,exam.done?"":"Vizsga közben az elmélet rejtve van – puskázni ér, de akkor tudd róla.")}
+  else{if(!prac||!prac.order.length)return drawTheory(null);const d=prac.order[prac.i];d._n=prac.n+(prac.got===null?1:0);
+    drawTheory(d,prac.got!==null||thOpen,"Válaszolj előbb – a válasz után magától kinyílik.")}
+}
+// ---- mód
+function setMode(m){mode=m;store.set("szelm2-mode",m);document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));start()}
+function start(keepOpen){thMobileOpen=false;drawFilters();if(keepOpen){const d=$("tdet");if(d)d.open=true}thOpen=false;isExam()?newExam():newPractice()}
+document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest(".mode");if(b)setMode(b.dataset.m)});
+// ---- vizsgalap
+function newExam(){
+  const p=mode==="minta"?(lap==="r"?shuffle(DATA.filter(past)).slice(0,20):SHEET[lap]):shuffle(pool()).slice(0,20);
+  exam={list:p,ans:p.map(()=>null),done:false,sel:0};drawExam();
+}
+function examTape(){
+  const e=exam;drawTape(e.list.map((d,i)=>{const a=e.ans[i];return{n:i+1,nav:1,sym:a===null?"⊔":a?"I":"H",cls:e.done?(a===d.a?"ok":"bad"):(a!==null?"on":"")}}),e.sel,
+   e.done?`qᵢ · ${e.list.filter((d,i)=>e.ans[i]===d.a).length}/${e.list.length}`:`${e.ans.filter(a=>a!==null).length}/${e.list.length}`);
 }
 function drawExam(){
   const e=exam;
-  if(!e.list.length){app.innerHTML=`<div class="sheet empty">Válassz legalább egy témát.</div>`;tape.innerHTML="";return}
-  const answered=e.ans.filter(a=>a!==null).length;
-  const good=e.done?e.list.filter((d,i)=>e.ans[i]===d.a).length:0;
-  const cur=e.done?-1:e.ans.findIndex(a=>a===null);
-  drawTape(e.list,cur,i=>e.done?(e.ans[i]===e.list[i].a?"ok":"bad"):(e.ans[i]!==null?"on":""));
-  let head=e.done?`<div class="result"><div class="score">${good}<span style="font-size:.45em;color:var(--mute)"> / ${e.list.length}</span></div><p>${good>=17?"Ez az 1. feladat szinte hibátlan.":good>=13?"Jó alap – nézd át a pirosakat, ott vannak a csapdák.":"Érdemes témánként gyakorolni, a hibáid elmentődtek a Hibáim közé."} A teljes vizsga 60 pontos; ez a rész 20 pontot ér.</p></div>`:"";
-  app.innerHTML=`<section class="sheet">
-  <div class="sheethead"><b>${e.minta?(lap==="r"?"Korábbi vizsgák – véletlen 20":"Korábbi vizsga, "+LAPNEV[lap]+" – 1. feladat"):"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba."}</b><span class="stats">${e.done?"":`<span><b>${answered}</b> / ${e.list.length} kitöltve</span>`}<span>maximum ${e.list.length}×1 pont</span></span></div>
-  ${head}
+  if(!e.list.length){app.innerHTML=`<div class="panel empty">Nincs a szűrőnek megfelelő állítás – válassz legalább egy témát.</div>`;tape.innerHTML="";drawTheory(null);return}
+  const good=e.list.filter((d,i)=>e.ans[i]===d.a).length;
+  let res="";
+  if(e.done){
+    const by={};e.list.forEach((d,i)=>{const o=by[d.t]||(by[d.t]={n:0,g:0});o.n++;if(e.ans[i]===d.a)o.g++});
+    res=`<div class="result"><div class="score">${good}<small> / ${e.list.length}</small></div><div><b>${good>=e.list.length*.85?"Szinte hibátlan.":good>=e.list.length*.65?"Jó alap – a pirosakban vannak a csapdák.":"Érdemes témánként gyakorolni."}</b><p>Kattints egy kérdésre (vagy a szalag egy cellájára), és megjelenik a hozzá tartozó elmélet. A hibák a Hibáim közé kerültek.</p></div>
+    <div class="tb" style="grid-column:1/-1">${Object.entries(by).map(([k,o])=>`<div><span>${esc(T[k])}</span><span class="tr"><i style="width:${o.g/o.n*100}%"></i></span><span class="n">${o.g}/${o.n}</span></div>`).join("")}</div></div>`;
+  }
+  const title=mode==="minta"?(lap==="r"?"Korábbi vizsgák – véletlen 20":"Korábbi vizsga, "+LAPNEV[lap]):"1. Igaz vagy hamis? Tegyen X-et a megfelelő oszlopba.";
+  app.innerHTML=`<section class="panel sheet">
+  <div class="sh"><b>${title}</b><span class="meta">${e.done?"beadva":`<span id="cnt">${e.ans.filter(a=>a!==null).length}</span>/${e.list.length} kitöltve`} · max. ${e.list.length} pont</span></div>
+  ${res}
   <div class="cols"><span>igaz</span><span>hamis</span><span></span></div>
-  ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad skip":a===d.a?"ok":"bad"):"";
-    return `<div class="q ${cls}" data-i="${i}">
-    <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
-    <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
-    <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea${past(d)&&!e.minta?" · ★":""}</span></div>
-    ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}
-    </div>`}).join("")}
-  <div class="bar">${e.done?`<button class="btn" id="again">Új lap</button>`:`<button class="btn" id="submit">Beadom</button><button class="btn ghost" id="again">Új lap</button>`}</div>
+  ${e.list.map((d,i)=>{const a=e.ans[i];const cls=e.done?(a===null?"bad":a===d.a?"ok":"bad"):"";
+   return `<div class="q ${cls}${i===e.sel?" sel":""}" id="q${i}" data-i="${i}">
+   <button class="box${e.done&&d.a?" key":""}" data-v="1" aria-label="${i+1}. igaz" aria-pressed="${a===true}" ${e.done?"disabled":""}></button>
+   <button class="box${e.done&&!d.a?" key":""}" data-v="0" aria-label="${i+1}. hamis" aria-pressed="${a===false}" ${e.done?"disabled":""}></button>
+   <div class="txt"><span class="num">${i+1}.</span>${esc(d.s)}<span class="tag">${esc(T[d.t])} · ${d.ea}. ea${past(d)&&mode!=="minta"?' · <span class="star">★</span>':""}</span></div>
+   ${e.done?`<div class="why"><span class="v">${d.a?"Igaz":"Hamis"}${a===null?" – nem jelölted":""}.</span> ${esc(d.w)}</div>`:""}</div>`}).join("")}
+  <div class="bar">${e.done?`<button class="btn" id="again">Új lap</button>${e.list.some((d,i)=>e.ans[i]!==d.a)?`<button class="btn ghost" id="towrong">Hibák gyakorlása</button>`:""}`:`<button class="btn" id="submit">Beadom</button><button class="btn ghost" id="again">Új lap</button>`}</div>
   </section>`;
+  examTape();refreshTheory();
+}
+function select(i,scroll){
+  const e=exam;if(!e||i<0||i>=e.list.length)return;
+  e.sel=i;thOpen=false;thMobileOpen=false;
+  app.querySelectorAll(".q.sel").forEach(x=>x.classList.remove("sel"));const r=$("q"+i);if(r){r.classList.add("sel");if(scroll)r.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  examTape();refreshTheory();
+}
+function mark(i,v){
+  const e=exam;if(e.done)return;e.ans[i]=e.ans[i]===v?null:v;
+  const r=$("q"+i);r.querySelectorAll(".box").forEach(x=>x.setAttribute("aria-pressed",e.ans[i]===(x.dataset.v==="1")));
+  const c=$("cnt");if(c)c.textContent=e.ans.filter(a=>a!==null).length;
+  select(i,false);
 }
 app.addEventListener("click",ev=>{
-  const b=ev.target.closest("button");if(!b)return;
-  if(mode==="exam"||mode==="minta"){
-    if(b.classList.contains("box")&&!exam.done){const i=+b.closest(".q").dataset.i,v=b.dataset.v==="1";exam.ans[i]=exam.ans[i]===v?null:v;
-      const q=b.closest(".q");q.querySelectorAll(".box").forEach(x=>x.setAttribute("aria-pressed",exam.ans[i]===(x.dataset.v==="1")));
-      const answered=exam.ans.filter(a=>a!==null).length;const s=app.querySelector(".sheethead .stats b");if(s)s.textContent=answered;
-      drawTape(exam.list,exam.ans.findIndex(a=>a===null),k=>exam.ans[k]!==null?"on":"");return}
-    if(b.id==="submit"){exam.done=true;exam.list.forEach((d,i)=>{if(exam.ans[i]===d.a)wrong.delete(d.id);else wrong.add(d.id)});saveWrong();drawExam();window.scrollTo({top:0,behavior:"smooth"});return}
-    if(b.id==="again"){newExam(exam.minta);window.scrollTo({top:0});return}
+  if(isExam()&&exam){
+    const box=ev.target.closest(".box");
+    if(box&&!exam.done){mark(+box.closest(".q").dataset.i,box.dataset.v==="1");return}
+    const b=ev.target.closest("button");
+    if(b&&b.id==="submit"){exam.done=true;exam.list.forEach((d,i)=>{exam.ans[i]===d.a?wrong.delete(d.id):wrong.add(d.id)});saveWrong();exam.sel=0;drawExam();window.scrollTo({top:0,behavior:"smooth"});return}
+    if(b&&b.id==="again"){newExam();window.scrollTo({top:0});return}
+    if(b&&b.id==="towrong"){setMode("wrong");return}
+    const q=ev.target.closest(".q");if(q)select(+q.dataset.i,false);
   }else{
+    const b=ev.target.closest("button");if(!b)return;
     if(b.dataset.ans!==undefined)answer(b.dataset.ans==="1");
     if(b.id==="next")nextQ();
   }
 });
-// ---- gyakorló mód
+// ---- gyakorlás
 function newPractice(){
   const base=mode==="wrong"?DATA.filter(d=>wrong.has(d.id)):pool();
   prac={order:shuffle(base),i:0,got:null,ok:0,n:0,streak:0,hist:[]};drawPractice();
 }
 function drawPractice(){
   const p=prac;
-  if(!p.order.length){tape.innerHTML="";app.innerHTML=`<div class="sheet empty">${mode==="wrong"?"Nincs mentett hibád – szép munka. Írj egy vizsga-szimulációt, és ami elcsúszik, ide kerül.":"Válassz legalább egy témát."}</div>`;return}
-  if(p.i>=p.order.length){p.order=shuffle(p.order);p.i=0;p.hist=[]}
-  const d=p.order[p.i];
-  const start=Math.max(0,p.hist.length-14);const vis=p.hist.slice(start);
-  drawTape(vis.concat([null]),vis.length,k=>vis[k]===undefined||vis[k]===null?"on":vis[k]?"ok":"bad");
-  const g=p.got;const right=g!==null&&g===d.a;
-  app.innerHTML=`<section class="sheet card">
-  <div class="sheethead"><span class="tag" style="margin:0">${esc(T[d.t])} · ${d.ea}. előadás${d.lap?" · ★ korábbi vizsga: "+d.lap.map(n=>n+". lap").join(", "):d.bx?" · ★ kérdésbank-változat":""}</span>
-  <span class="stats"><span><b>${p.ok}</b>/${p.n} helyes</span><span>sorozat: <b>${p.streak}</b></span><span>${mode==="wrong"?`<b>${p.order.length}</b> mentett hiba`:`${p.i+1}/${p.order.length}`}</span></span></div>
+  if(!p.order.length){tape.innerHTML="";$("tstate").textContent="";drawTheory(null);
+    app.innerHTML=`<div class="panel empty">${mode==="wrong"?"Nincs mentett hibád. Írj egy vizsga-szimulációt – ami elcsúszik, ide kerül.":"Nincs a szűrőnek megfelelő állítás."}</div>`;return}
+  if(p.i>=p.order.length){p.order=shuffle(p.order);p.i=0}
+  const d=p.order[p.i],g=p.got,right=g!==null&&g===d.a;
+  const vis=p.hist.slice(-15),base=p.hist.length-vis.length;
+  const cells=vis.map((h,k)=>({n:base+k+1,sym:h.g?"I":"H",cls:h.ok?"ok":"bad"}));
+  if(g===null)cells.push({n:p.n+1,sym:"⊔",cls:"on"});
+  drawTape(cells,cells.length-1,`${p.ok}/${p.n} · sorozat ${p.streak}`);
+  app.innerHTML=`<section class="panel sheet card">
+  <div class="sh"><span class="meta">${esc(T[d.t])} · ${d.ea}. előadás${d.lap?' · <span class="star">★</span> korábbi vizsga: '+d.lap.map(n=>n+". lap").join(", "):d.bx?' · <span class="star">★</span> kérdésbank-változat':""}</span>
+  <span class="meta">${mode==="wrong"?`<b>${p.order.length}</b> mentett hiba`:`${p.i+1} / ${p.order.length}`}</span></div>
   <p class="stmt">${esc(d.s)}</p>
   <div class="ans">
    <button class="big${g!==null&&d.a?" ok":""}${g===true&&!d.a?" bad":""}" data-ans="1" ${g!==null?"disabled":""}>Igaz<kbd>I</kbd></button>
    <button class="big${g!==null&&!d.a?" ok":""}${g===false&&d.a?" bad":""}" data-ans="0" ${g!==null?"disabled":""}>Hamis<kbd>H</kbd></button>
   </div>
   ${g!==null?`<div class="fb ${right?"ok":"bad"}"><span class="v">${right?"Helyes":"Nem"} – az állítás ${d.a?"igaz":"hamis"}.</span> ${esc(d.w)}</div>
-  <div class="bar"><button class="btn" id="next">Következő<kbd style="font:inherit;opacity:.7;margin-left:8px;font-weight:400">Enter</kbd></button></div>`:""}
+  <div class="bar"><button class="btn" id="next">Következő<kbd>Enter</kbd></button></div>`:""}
   </section>`;
-  if(g!==null)document.getElementById("next").focus();
+  refreshTheory();
+  if(g!==null){const n=$("next");if(n)n.focus({preventScroll:true})}
 }
 function answer(v){
-  const p=prac;if(!p||p.got!==null)return;const d=p.order[p.i];
+  const p=prac;if(!p||p.got!==null||!p.order.length)return;const d=p.order[p.i];
   p.got=v;p.n++;const r=v===d.a;
   if(r){p.ok++;p.streak++;wrong.delete(d.id)}else{p.streak=0;wrong.add(d.id)}
-  p.hist.push(r);saveWrong();drawPractice();
+  p.hist.push({g:v,ok:r});saveWrong();drawPractice();
 }
 function nextQ(){
   const p=prac;if(!p||p.got===null)return;
-  if(mode==="wrong"){const d=p.order[p.i];if(!wrong.has(d.id)){p.order.splice(p.i,1)}else p.i++}else p.i++;
-  p.got=null;drawPractice();
+  if(mode==="wrong"){const d=p.order[p.i];if(!wrong.has(d.id))p.order.splice(p.i,1);else p.i++}else p.i++;
+  p.got=null;thOpen=false;thMobileOpen=false;drawPractice();
 }
+// ---- billentyűk
 document.addEventListener("keydown",ev=>{
-  if(mode!=="practice"&&mode!=="wrong")return;if(ev.target.closest&&ev.target.closest("input,textarea"))return;
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  const t=ev.target;if(t&&t.closest&&t.closest("input,textarea,summary"))return;
   const k=ev.key.toLowerCase();
-  if(k==="i")answer(true);else if(k==="h")answer(false);else if((k==="enter"||k===" ")&&prac&&prac.got!==null){ev.preventDefault();nextQ()}
+  if(k==="e"){thOpen=!thOpen;refreshTheory();return}
+  if(isExam()&&exam){
+    if(k==="arrowdown"||k==="j"){ev.preventDefault();select(exam.sel+1,true)}
+    else if(k==="arrowup"||k==="k"){ev.preventDefault();select(exam.sel-1,true)}
+    else if((k==="i"||k==="h")&&!exam.done){const i=exam.sel;mark(i,k==="i");if(i<exam.list.length-1)select(i+1,true)}
+    return}
+  if(k==="i")answer(true);else if(k==="h")answer(false);
+  else if((k==="enter"||k===" ")&&prac&&prac.got!==null){ev.preventDefault();nextQ()}
 });
-document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest(".mode");if(b)setMode(b.dataset.m)});
-document.getElementById("chips").addEventListener("click",ev=>{
-  const b=ev.target.closest(".chip");if(!b)return;
-  if(b.dataset.lap){lap=b.dataset.lap;store.set("szelm2-lap",lap);setMode(mode);return}
-  if(b.dataset.past){onlyPast=!onlyPast;store.set("szelm2-past",onlyPast);setMode(mode);return}
-  if(b.dataset.all){topics=topics.size===Object.keys(T).length?new Set():new Set(Object.keys(T))}
-  else{topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t)}
-  store.set("szelm2-topics",[...topics]);setMode(mode);
-});
-saveWrong();setMode(mode);
+document.addEventListener("click",ev=>{const d=$("tdet");if(d&&d.open&&!ev.composedPath().some(n=>n.id==="tdet"))d.open=false});
+saveWrong();setMode(["exam","practice","minta","wrong"].includes(mode)?mode:"exam");
 }
 </script>
 </body>
